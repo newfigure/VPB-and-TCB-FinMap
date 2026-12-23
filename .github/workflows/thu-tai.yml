@@ -1,0 +1,24 @@
+name: FinMap - thử tải nhiều người
+
+on:
+  workflow_dispatch: # chỉ chạy khi bạn bấm "Run workflow"
+    inputs:
+      users:
+        description: Số người mở cùng lúc (tối đa 200)
+        default: '75'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  thu-tai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - env:
+          USERS: ${{ inputs.users }}
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
+        run: python3 tests/load_test.py "https://${OWNER,,}.github.io/$REPO/" --users "$USERS"

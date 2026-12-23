@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wVBsnRHm8OSkmSr6p0OC0q1TL3YmC4iHgQ50M7EaekY=' 'sha256-8BVEYvqm8Hux+UTq1Wxs8RsUU65Bg4iE5qhRpdiZ5kQ='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>if(window.top!==window.self){const u="https://newfigure.github.io/VPB-and-TCB-FinMap/"||location.href;window.stop();document.documentElement.innerHTML='<body style="font:18px sans-serif;padding:32px"><a target="_top"></a></body>';const k=document.querySelector('a');k.href=u;k.textContent='Mở FinMap tại trang gốc / Open FinMap on its own site'}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#043c34">
 <meta name="description" content="So sánh VPBank (VPB) và Techcombank (TCB) giai đoạn 2023 đến 9T/2026: lợi nhuận, NIM, ROE, nợ xấu, CAR, lãi suất tiền gửi và mục đích cho vay. Compare VPBank and Techcombank in English and Vietnamese. Student research, RMIT Vietnam Finance Club.">
@@ -11,6 +14,8 @@
 <meta property="og:site_name" content="FinMap">
 <meta property="og:title" content="VPBank vs Techcombank (VPB, TCB) | FinMap">
 <meta property="og:description" content="So sánh VPBank (VPB) và Techcombank (TCB) giai đoạn 2023 đến 9T/2026: lợi nhuận, NIM, ROE, nợ xấu, CAR, lãi suất tiền gửi và mục đích cho vay. Compare VPBank and Techcombank in English and Vietnamese. Student research, RMIT Vietnam Finance Club.">
+<link rel="canonical" href="https://newfigure.github.io/VPB-and-TCB-FinMap/">
+<meta property="og:url" content="https://newfigure.github.io/VPB-and-TCB-FinMap/">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMzYgMzYiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTIgNiAxMiAydjI0TDIgMzF6IiBmaWxsPSIjMDA2ZjYwIi8+PHBhdGggZD0ibTEyIDIgMTEgNnYyNWwtMTEtN3oiIGZpbGw9IiMxOWI3OGUiLz48cGF0aCBkPSJtMjMgOCAxMS01djI0bC0xMSA2eiIgZmlsbD0iIzAwNTY0ZiIvPjxwYXRoIGQ9Im0yIDI0IDktOSA3IDVMMzQgNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyLjc1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+Cg==">
 <style>
 /*
@@ -2921,7 +2926,7 @@ function drawFooter(){
  <section class="supervisors"><h3>${t('Supervisors','Người hướng dẫn')}</h3><ul><li><span class="who">Mr. Nguyen Hai Dang</span><small>${t('R&D Manager','Trưởng ban Nghiên cứu và Phát triển')}</small></li><li><span class="who">Mr. To Ngoc Thach</span><small>${t('Market Research Team Leader','Trưởng nhóm Nghiên cứu thị trường')}</small></li></ul></section></div></div>
  <div class="bottomline"><div class="footNotes">
  <p>${t('Figures are compiled from multiple sources and may differ between reports.','Số liệu được tổng hợp từ nhiều nguồn nên có thể chênh lệch giữa các báo cáo.')}</p>
- <p>${t('Student research for academic discussion. This study is not promotional and does not provide investment advice.','Nghiên cứu của sinh viên phục vụ học tập. Nội dung không nhằm quảng bá và không phải là khuyến nghị đầu tư.')}</p></div>
+ <p>${t('Student research for academic discussion. This study is not promotional and does not provide investment advice. No advertising without the owner’s consent. <a href="https://github.com/newfigure/VPB-and-TCB-FinMap/issues" target="_blank" rel="noopener">Contact the owner</a>','Nghiên cứu của sinh viên phục vụ học tập. Nội dung không nhằm quảng bá và không phải là khuyến nghị đầu tư. Trang không nhận quảng cáo khi chưa được chủ trang đồng ý. <a href="https://github.com/newfigure/VPB-and-TCB-FinMap/issues" target="_blank" rel="noopener">Liên hệ chủ trang</a>')}</p></div>
  <a href="#sources">${t('Sources and photo credits','Tài liệu và nguồn ảnh')}</a></div></div>`;
 }
 function cited(url,txt){
@@ -3957,7 +3962,7 @@ function route(){
   mountSources();main.insertAdjacentHTML('beforeend',newsCredits(t));
  }
  else renderMap(Number(p)||0,id);
- if(!newsOpen)document.title=current==='home'?'VPBank vs Techcombank (VPB, TCB) | FinMap':titleOf[current]+' · VPBank & Techcombank | FinMap';
+ if(!newsOpen)document.title=current==='home'?"VPBank vs Techcombank (VPB, TCB) | FinMap":titleOf[current]+' · FinMap';
  window.scrollTo(0,0);
 }
 async function copyText(txt){
@@ -4312,7 +4317,7 @@ function drawFooter(){
  <section class="supervisors"><h3>${t('Supervisors','Người hướng dẫn')}</h3><ul><li><span class="who">Mr. Nguyen Hai Dang</span><small>${t('R&D Manager','Trưởng ban Nghiên cứu và Phát triển')}</small></li><li><span class="who">Mr. To Ngoc Thach</span><small>${t('Market Research Team Leader','Trưởng nhóm Nghiên cứu thị trường')}</small></li></ul></section></div></div>
  <div class="bottomline"><div class="footNotes">
  <p>${t('Figures are compiled from multiple sources and may differ between reports.','Số liệu được tổng hợp từ nhiều nguồn nên có thể chênh lệch giữa các báo cáo.')}</p>
- <p>${t('Student research for academic discussion. This study is not promotional and does not provide investment advice.','Nghiên cứu của sinh viên phục vụ học tập. Nội dung không nhằm quảng bá và không phải là khuyến nghị đầu tư.')}</p></div>
+ <p>${t('Student research for academic discussion. This study is not promotional and does not provide investment advice. No advertising without the owner’s consent. <a href="https://github.com/newfigure/VPB-and-TCB-FinMap/issues" target="_blank" rel="noopener">Contact the owner</a>','Nghiên cứu của sinh viên phục vụ học tập. Nội dung không nhằm quảng bá và không phải là khuyến nghị đầu tư. Trang không nhận quảng cáo khi chưa được chủ trang đồng ý. <a href="https://github.com/newfigure/VPB-and-TCB-FinMap/issues" target="_blank" rel="noopener">Liên hệ chủ trang</a>')}</p></div>
  <a href="#sources">${t('Sources and photo credits','Tài liệu và nguồn ảnh')}</a></div></div>`;
 }
 function cited(url,txt){
@@ -5349,7 +5354,7 @@ function route(){
   mountSources();main.insertAdjacentHTML('beforeend',newsCredits(t));
  }
  else renderMap(Number(p)||0,id);
- if(!newsOpen)document.title=current==='home'?'VPBank vs Techcombank (VPB, TCB) | FinMap':titleOf[current]+' · VPBank & Techcombank | FinMap';
+ if(!newsOpen)document.title=current==='home'?"VPBank vs Techcombank (VPB, TCB) | FinMap":titleOf[current]+' · FinMap';
  window.scrollTo(0,0);
 }
 async function copyText(txt){

@@ -1,0 +1,115 @@
+name: FinMap - kiểm tra và đăng trang
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 1 * * 1' # 8:17 sáng thứ Hai, giờ Việt Nam
+  workflow_dispatch: # nút "Run workflow" để chạy tay
+
+permissions:
+  contents: read
+
+env:
+  PLAYWRIGHT: playwright==1.63.0
+
+jobs:
+  test:
+    name: Kiểm tra bắt buộc (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: pip install "$PLAYWRIGHT" && playwright install --with-deps chromium
+      - run: python tests/check_site.py index.html
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: anh-loi
+          path: test-results
+          if-no-files-found: ignore
+
+  browsers:
+    name: Kiểm tra thêm (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true # chỉ báo, không chặn việc đăng trang
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit] # webkit là nhân của Safari
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - run: pip install "$PLAYWRIGHT" && playwright install --with-deps ${{ matrix.browser }}
+      - run: python tests/check_site.py index.html --browser ${{ matrix.browser }}
+
+  links:
+    name: Link nguồn (hằng tuần)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 tests/check_site.py index.html --links
+
+  bao-loi:
+    name: Báo email khi bản mới bị chặn
+    needs: test
+    if: failure() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      ACTOR: ${{ github.actor }}
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          printf 'Bản do `%s` tải lên không đạt kiểm tra nên **chưa được đăng**. Trang công khai giữ nguyên bản cũ.\n\nXem lý do: %s\n\nNếu lỗi ghi "Tên miền chưa duyệt", có thể ai đó đã chèn quảng cáo hoặc link lạ.\n' "$ACTOR" "$RUN" > canh-bao.md
+          bash tests/notify_owner.sh "Bản mới bị chặn, chưa đăng (${SHA:0:7})" canh-bao.md
+
+  deploy:
+    name: Đăng lên trang công khai
+    needs: test # chỉ chạy khi kiểm tra bắt buộc đạt
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Gom file của trang
+        run: |
+          mkdir _site
+          cp index.html _site/
+          # File xác minh của Google và file tên miền, nếu có
+          for f in google*.html CNAME robots.txt sitemap.xml; do
+            if [ -f "$f" ]; then cp "$f" _site/; fi
+          done
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

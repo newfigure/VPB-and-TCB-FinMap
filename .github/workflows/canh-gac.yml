@@ -1,0 +1,69 @@
+name: FinMap - canh gác và báo email
+
+on:
+  schedule:
+    - cron: '23 * * * *' # mỗi giờ một lần
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  OWNER: ${{ github.repository_owner }}
+  # Người khác được phép tải file lên, cách nhau bằng dấu cách. Ví dụ: "ban-a ban-b"
+  NGUOI_DUOC_PHEP: ''
+
+jobs:
+  trang:
+    name: Trang đang chạy có đúng bản gốc không
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: xem
+        run: python3 tests/watch_site.py "https://${OWNER,,}.github.io/${GH_REPO#*/}/" canh-bao.md
+      - if: steps.xem.outputs.title != ''
+        env:
+          TITLE: ${{ steps.xem.outputs.title }}
+        run: bash tests/notify_owner.sh "$TITLE" canh-bao.md
+
+  thay-doi:
+    name: Ai vừa thay đổi repo
+    if: github.event_name == 'push' && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ACTOR: ${{ github.actor }}
+      BEFORE: ${{ github.event.before }}
+      AFTER: ${{ github.sha }}
+      REF: ${{ github.ref_name }}
+      FORCED: ${{ github.event.forced }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - run: |
+          files=$(git diff --name-only "$BEFORE" "$AFTER" 2>/dev/null || git show --name-only --format= "$AFTER")
+          write() {
+            printf 'Tài khoản `%s` vừa thay đổi nhánh `%s`: https://github.com/%s/commit/%s\n\n%s\n\nFile đã đổi:\n\n```\n%s\n```\n\n**Nếu không phải bạn:** đổi mật khẩu GitHub, bật xác thực hai lớp, xem lại Settings → Collaborators.\n' \
+              "$ACTOR" "$REF" "$GH_REPO" "$AFTER" "$1" "$files" > canh-bao.md
+          }
+          if [[ " $OWNER $NGUOI_DUOC_PHEP " != *" $ACTOR "* ]]; then
+            write 'Tài khoản này **không có** trong danh sách được phép.'
+            bash tests/notify_owner.sh "Cảnh báo an ninh: người lạ thay đổi repo ($ACTOR)" canh-bao.md
+          elif grep -qE '^(\.github/|tests/|CNAME$)' <<<"$files"; then
+            write 'File bảo vệ hoặc tên miền của trang vừa bị sửa.'
+            bash tests/notify_owner.sh "Cảnh báo an ninh: file bảo vệ bị thay đổi (${AFTER:0:7})" canh-bao.md
+          elif [[ "$FORCED" == true ]]; then
+            write 'Lịch sử của repo vừa bị ghi đè.'
+            bash tests/notify_owner.sh "Cảnh báo an ninh: lịch sử repo bị ghi đè (${AFTER:0:7})" canh-bao.md
+          else
+            echo "Thay đổi bình thường từ $ACTOR"
+          fi
