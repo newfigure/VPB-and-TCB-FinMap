@@ -275,7 +275,7 @@ with sync_playwright() as pw:
     with Case('An ninh', 'Trang khác nhúng website vào khung thì chỉ thấy link về trang gốc') as c:
         with tempfile.TemporaryDirectory() as tmp:
             host = pathlib.Path(tmp) / 'host.html'; host.write_text(f'<p>Quảng cáo</p><iframe src="{FILE.as_uri()}" width=900 height=600></iframe>', encoding='utf8')
-            ctx = browser.new_context(); g = ctx.new_page(); g.goto(host.as_uri()); g.wait_for_timeout(1200)
+            ctx = browser.new_context(); g = ctx.new_page(); g.goto(host.as_uri(), wait_until='commit'); g.wait_for_timeout(2500)
             t = g.frames[1].inner_text('body') if len(g.frames) > 1 else ''; c.check('trang gốc' in t and len(t) < 200, 'Website vẫn chạy bên trong trang lạ'); ctx.close()
     browser.close()
 
