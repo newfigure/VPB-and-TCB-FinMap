@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wVBsnRHm8OSkmSr6p0OC0q1TL3YmC4iHgQ50M7EaekY=' 'sha256-8BVEYvqm8Hux+UTq1Wxs8RsUU65Bg4iE5qhRpdiZ5kQ='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wVBsnRHm8OSkmSr6p0OC0q1TL3YmC4iHgQ50M7EaekY=' 'sha256-+9/0TBpPYPhsOLoZgEcirCap+o/IYPuaeYDUTYN7gh0='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(window.top!==window.self){const u="https://newfigure.github.io/VPB-and-TCB-FinMap/"||location.href;window.stop();document.documentElement.innerHTML='<body style="font:18px sans-serif;padding:32px"><a target="_top"></a></body>';const k=document.querySelector('a');k.href=u;k.textContent='Mở FinMap tại trang gốc / Open FinMap on its own site'}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1637,6 +1637,17 @@ nav.nNear{overflow:visible;height:auto}.nNear a{white-space:normal!important;dis
 .nZoom{display:block;border-radius:12px}.nZoom img{transition:scale .6s var(--glide)}.nZoom:hover img{scale:1.03}.nZoom:focus-visible{outline:3px solid var(--green);outline-offset:3px}.nNote a{color:var(--green)}.nCredits{padding:24px 28px;margin-top:20px}.nCredits h2{font-size:1.2rem;margin:0 0 6px}.nCredits p{margin:0 0 10px;color:var(--sub)}.nCredits ul{columns:2;column-gap:40px}.nCredits li{break-inside:avoid}@media(max-width:820px){.nCredits ul{columns:1}.nCredits{padding:20px 18px}}
 .nZoom{width:100%;padding:0;border:0;background:none;cursor:zoom-in;font:inherit}.nLight{border:0;border-radius:14px;padding:14px;background:#fff;max-width:min(94vw,1000px);cursor:zoom-out;text-align:center}.nLight::backdrop{background:#021a18d9}.nLight img{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;border-radius:8px}.nLight p{margin:10px 0;color:var(--sub)}.nLight button{font:inherit;font-weight:600;padding:8px 22px;border:1px solid #b9d5cb;border-radius:9px;background:#fff;color:var(--deep);cursor:pointer}
 .labTable.dated th small{display:block;font-weight:400;font-size:.8rem;line-height:1.4;opacity:.75;margin-top:2px}
+.rdBox{margin-top:20px;padding:clamp(22px,2.4vw,37px)}.rdBox p{margin:12px 0}.rdTag{display:inline-block;margin-bottom:12px;padding:5px 12px;border-radius:8px;background:#fff3d6;color:#6b4a00;font-size:.875rem;font-weight:600}
+.rdYears{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.rdYears button{font:inherit;font-size:.94rem;font-weight:600;padding:8px 15px;border:1px solid #cfe0da;border-radius:9px;background:#fff;color:var(--sub);cursor:pointer}.rdYears button[aria-pressed=true]{background:#0d4e48;border-color:#0d4e48;color:#fff}
+.rdGrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,44px);align-items:center}#rdChart svg{display:block;width:100%;max-width:560px;margin:auto}
+.rdRing{fill:none;stroke:#c5d3ce;stroke-width:1}.rdTick{font-size:10px;fill:#5d736c}.rdArea{stroke-width:2.4;stroke-linejoin:round}.rdArea.r0{fill:#0087583d;stroke:#008758}.rdArea.r1{fill:#dc435133;stroke:#dc4351}.rdDot.r0{fill:#008758}.rdDot.r1{fill:#dc4351}
+.rdLabel{cursor:pointer}.rdLabel text{font-size:14px;font-weight:650;fill:#17332d}.rdLabel rect{fill:transparent}.rdLabel:hover rect{fill:#eaf5f1}.rdLabel.on rect{fill:#d6efe6}
+.rdKey{display:flex;justify-content:center;gap:22px;font-weight:600}.rdKey i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px}
+#rdList{display:grid;gap:8px}#rdList button,.rdTotal{display:grid;grid-template-columns:1fr 46px 46px;gap:8px;align-items:center;width:100%;padding:12px 15px;border:1px solid #d5e3de;border-radius:11px;background:#fff;color:inherit;font:inherit;text-align:left}#rdList button{cursor:pointer;font-weight:600}#rdList button:hover{border-color:#82bdb3;background:#f4fcfa}#rdList button[aria-expanded=true]{border-color:#0d4e48;background:#e7f5ef}#rdList b,.rdTotal b{text-align:right;font-size:1.08rem;font-variant-numeric:tabular-nums}.rdTotal{border-color:transparent;background:#f0f5f3;font-weight:600}
+#rdWhy{margin-top:20px;padding:clamp(16px,2vw,26px);border-radius:13px;background:#f3f8f6}#rdWhy h3,#rdWhy h4{margin:0}#rdWhy header p{margin:5px 0 0}#rdWhy .rdHint{margin:0;color:var(--sub)}.rdScroll{overflow-x:auto}
+.rdTable{width:100%;border-collapse:collapse;margin:14px 0}.rdTable th,.rdTable td{padding:10px 8px;border-bottom:1px solid #d5e3de;background:transparent;text-align:left;font-weight:500;color:inherit;font-size:.96rem}.rdTable td,.rdTable thead th:not(:first-child){text-align:right;white-space:nowrap}.rdTable th{white-space:normal;overflow-wrap:break-word}.rdTable small{display:block;color:var(--sub);font-weight:400;font-size:.84rem}.rdTable td b{font-size:1.06rem}.rdTable .b0{color:var(--vp)}.rdTable .b1{color:var(--tc)}.rdSum th,.rdSum td{border-bottom:0;font-weight:650}
+.rdNotes{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px}.rdNotes p{margin:6px 0 14px}.rdHow{margin-top:16px}.rdHow summary{cursor:pointer;font-weight:600}
+@media(max-width:820px){.rdGrid,.rdNotes{grid-template-columns:minmax(0,1fr)}}@media(max-width:510px){.rdLabel text{font-size:18px}.rdTick{font-size:13px}.rdTable th:first-child{width:50%}.rdTable{table-layout:fixed}.rdTable td small{font-size:.78rem}#rdList button,.rdTotal{grid-template-columns:1fr 38px 38px;padding:11px 12px}.rdTable th,.rdTable td{padding:9px 5px;font-size:.9rem}.rdTable td small{white-space:normal}}
 .nodeDate{display:block;text-align:center;font-size:.75rem;line-height:1.2;color:var(--dim);margin-top:2px}</style>
 </head>
 <body>
@@ -2056,7 +2067,7 @@ try{
  if(kept&&Array.isArray(kept.picks)&&kept.picks.length)Object.assign(labState,kept);
 }catch{}
 function installExtras(c){
- const {t,vi,metrics,parts,comparable,seriesFor,format,icon,bank,evidenceLinks,main,$,$$,listen}=c;
+ const {t,vi,metrics,parts,comparable,seriesFor,format,icon,bank,evidenceLinks,main,$,$$,listen,labelOf,yearNames}=c;
  const purposes=purposeLabels(t),B=metrics.toi.unit,hue=['#3ddc9b','#ff7a85'];
  const catalogue={};
  comparable.forEach(k=>{const m=metrics[k];catalogue[k]={name:m.name,short:m.abbr.length<9?m.abbr:c.labelOf(k),unit:m.unit===B?'B':m.unit==='%'?(k==='spread'?'pp':'%'):'x',group:parts[m.part][0],open:k,get:()=>seriesFor(k).map(v=>v.slice(0,2))}});
@@ -2334,7 +2345,113 @@ function installExtras(c){
  }
  listen(main,'click',e=>{const b=e.target.closest('[data-rate]');if(!b)return;rateState[b.dataset.rate]=+b.dataset.term;$$('[data-rate="'+b.dataset.rate+'"]',main).forEach(n=>n.setAttribute('aria-pressed',n===b));rateCharts()});
  let wait;listen(window,'resize',()=>{clearTimeout(wait);wait=setTimeout(()=>{if($('#labTrend')){trendPart();quarterPart()}rateCharts()},120)});
- return {lab,loans,ratesPanel,refresh:()=>$('#lab')?fillLab():loans()};
+ // ----- The team's own score for the five parts of the presentation -----
+ // Every criterion turns a figure into 0-10 points on one straight scale, the same for both banks and all periods.
+ const clampScore=(v,zero,ten)=>Math.max(0,Math.min(10,(v-zero)/(ten-zero)*10));
+ const pillarRules=[
+  [['credit',t('Loan growth above the banking system','Tăng trưởng cho vay so với toàn hệ thống'),0,15,'pp',(h,q,i,f,l)=>(h.credit[i]/h.credit0[i]-1)*100-l.market.credit],
+   ['mlt',t('Short-term funding used for longer loans','Vốn ngắn hạn dùng cho vay trung và dài hạn'),40,15,'%',(h,q,i)=>q.mlt[i]],
+   ['property',t('Real estate business and margin lending, share of loans','Cho vay kinh doanh bất động sản và ký quỹ, tỷ trọng dư nợ'),45,15,'%',(h,q,i)=>(h.p_re[i]+h.p_mar[i])/h.purposeTotal[i]*100]],
+  [['cir',t('Cost-to-income ratio (CIR)','Tỷ lệ chi phí trên thu nhập (CIR)'),50,20,'%',(h,q,i)=>h.opex[i]/h.toi[i]*100],
+   ['prov',t('Provision expense, share of pre-provision profit','Chi phí dự phòng trên lợi nhuận trước dự phòng'),80,0,'%',(h,q,i)=>h.prov[i]/h.ppop[i]*100],
+   ['ppop',t('Pre-provision profit on average assets','Lợi nhuận trước dự phòng trên tài sản bình quân'),1,6,'%',(h,q,i,f)=>h.ppop[i]*f/(h.assets[i]+h.assets0[i])*200]],
+  [['nim',t('Net interest margin (NIM)','Biên lãi thuần (NIM)'),2,7,'%',(h,q,i)=>q.nim[i]],
+   ['roa',t('Return on assets (ROA)','Lợi nhuận trên tài sản (ROA)'),0,3,'%',(h,q,i,f)=>h.pat[i]*f/(h.assets[i]+h.assets0[i])*200],
+   ['roe',t('Return on equity (ROE)','Lợi nhuận trên vốn chủ sở hữu (ROE)'),5,20,'%',(h,q,i,f)=>h.pat[i]*f/(h.equity[i]+h.equity0[i])*200]],
+  [['npl',t('Non-performing loan (NPL) ratio','Tỷ lệ nợ xấu (NPL)'),6,0,'%',(h,q,i)=>h.npl[i]/h.classified[i]*100],
+   ['cover',t('Loan loss coverage','Tỷ lệ bao phủ nợ xấu'),30,150,'%',(h,q,i)=>h.allow[i]/h.npl[i]*100],
+   ['casa',t('Demand deposit share','Tỷ trọng tiền gửi không kỳ hạn'),0,40,'%',(h,q,i)=>h.demand[i]/h.deposits[i]*100],
+   ['ldr',t('Loan-to-deposit ratio (LDR)','Tỷ lệ cho vay trên huy động (LDR)'),85,65,'%',(h,q,i)=>q.ldr[i]]],
+  [['car',t('Capital adequacy ratio (CAR)','Tỷ lệ an toàn vốn (CAR)'),8,18,'%',(h,q,i)=>q.car[i]],
+   ['tier',t('Tier 1 capital ratio','Tỷ lệ vốn cấp 1'),6,16,'%',(h,q,i)=>q.tier[i]],
+   ['lev',t('Assets to equity','Tổng tài sản trên vốn chủ'),12,4,'x',(h,q,i)=>h.assets[i]/h.equity[i]]]
+ ];
+ const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,bankName=['VPB','TCB'],lastYear=ledger.length-1;
+ const marks=pillarRules.map(rules=>rules.map(([,,zero,ten,,get])=>ledger.map((l,y)=>[0,1].map(i=>{const v=get(l.h,l.q,i,y===lastYear?4/3:1,l);return {v,s:clampScore(v,zero,ten)}}))));
+ const scoreOf=(k,y,i)=>y==='all'?mean(ledger.map((_,n)=>scoreOf(k,n,i))):mean(marks[k].map(r=>r[y][i].s));
+ const totalOf=(y,i)=>mean(pillarRules.map((_,k)=>scoreOf(k,y,i)));
+ const scoreState={year:'all',open:-1};
+ const pillarLabel=[
+  [t('Macro','Bối cảnh'),t('backdrop','vĩ mô')],[t('Income','Thu nhập'),t('and profit','và lợi nhuận')],[t('Scale','Quy mô'),t('and returns','và sinh lời')],
+  [t('Asset quality','Chất lượng tài sản'),t('and funding','và huy động')],[t('Capital','Vốn'),t('and valuation','và định giá')]];
+ const one=v=>format(v,1),val=(k,c,y,i)=>show(marks[k][c][y][i].v,pillarRules[k][c][4]);
+ const move=(k,c,i)=>val(k,c,0,i)+t(' to ',' xuống ')+val(k,c,lastYear,i),rise=(k,c,i)=>val(k,c,0,i)+t(' to ',' lên ')+val(k,c,lastYear,i);
+ // Comments cover the whole 2023 to 9M 2026 span. Figures come from the same data as the scores.
+ const pillarNotes=[
+  [t('Both banks face the same economy, so this pillar scores how well each one uses and withstands it, not the economy itself.','Hai ngân hàng cùng chịu một bối cảnh kinh tế, nên trụ cột này chấm khả năng tận dụng và chịu đựng bối cảnh đó, không chấm nền kinh tế.'),
+   t(`Lending grew faster than the banking system in every period, by ${val(0,0,0,0)} in 2023 and ${val(0,0,lastYear,0)} in 9M 2026. Reliance on short-term funding for longer loans also eased in 2026.`,`Cho vay tăng nhanh hơn toàn hệ thống ở mọi kỳ, hơn ${val(0,0,0,0)} năm 2023 và ${val(0,0,lastYear,0)} trong 9T/2026. Mức dùng vốn ngắn hạn cho vay dài hơn cũng giảm trong năm 2026.`),
+   t(`The growth lead over the system narrowed from ${move(0,0,1)}. Real estate and margin lending took a larger share of loans, although it fell from ${move(0,2,1)}, so the bank is more exposed when those markets turn.`,`Mức tăng vượt hệ thống thu hẹp từ ${move(0,0,1)}. Tỷ trọng bất động sản và ký quỹ cao hơn VPB, dù đã giảm từ ${move(0,2,1)}, nên ngân hàng nhạy hơn khi hai thị trường này đảo chiều.`)],
+  [t('This pillar asks how much income is left after operating costs and provisions.','Trụ cột này xem thu nhập còn lại bao nhiêu sau chi phí vận hành và dự phòng.'),
+   t(`Operations are lean: CIR fell from ${move(1,0,0)}, and pre-provision profit on assets is higher. Provisions are the weak point. They still took ${val(1,1,lastYear,0)} of pre-provision profit in 9M 2026, down from ${val(1,1,0,0)} in 2023.`,`Vận hành gọn: CIR giảm từ ${move(1,0,0)}, lợi nhuận trước dự phòng trên tài sản cũng cao hơn. Điểm yếu là dự phòng, vẫn chiếm ${val(1,1,lastYear,0)} lợi nhuận trước dự phòng trong 9T/2026, dù đã giảm từ ${val(1,1,0,0)} năm 2023.`),
+   t(`Profit is steadier because provisions took only ${val(1,1,lastYear,1)} to ${val(1,1,0,1)} of pre-provision profit. Operating costs are higher, with CIR at ${val(1,0,lastYear,1)}.`,`Lợi nhuận ổn định hơn vì dự phòng chỉ chiếm từ ${val(1,1,lastYear,1)} đến ${val(1,1,0,1)} lợi nhuận trước dự phòng. Bù lại, chi phí vận hành cao hơn, CIR ở mức ${val(1,0,lastYear,1)}.`)],
+  [t('This pillar compares the margin on lending with the profit earned on assets and equity.','Trụ cột này so biên lãi cho vay với lợi nhuận tạo ra trên tài sản và trên vốn chủ.'),
+   t(`NIM is higher in every period. ROA rose from ${rise(2,1,0)} and ROE from ${rise(2,2,0)}, so 2023 pulls the average down. Part of the ROE gain comes from higher leverage.`,`NIM cao hơn ở mọi kỳ. ROA tăng từ ${rise(2,1,0)} và ROE từ ${rise(2,2,0)}, nên năm 2023 kéo điểm trung bình xuống. Một phần mức tăng ROE đến từ đòn bẩy cao hơn.`),
+   t(`Margins are thinner, but ROA stayed between ${val(2,1,0,1)} and ${val(2,1,lastYear,1)}. Returns barely moved while VPB’s swung widely.`,`Biên lãi mỏng hơn, nhưng ROA giữ trong khoảng ${val(2,1,0,1)} đến ${val(2,1,lastYear,1)}. Khả năng sinh lời gần như không đổi trong khi VPB biến động mạnh.`)],
+  [t('This pillar covers bad loans, the buffer against them, the deposit mix and how much of the deposits is lent out. It holds the widest gap between the two banks.','Trụ cột này gồm nợ xấu, phần dự phòng để bù nợ xấu, cơ cấu tiền gửi và mức cho vay so với huy động. Đây là nơi hai ngân hàng cách nhau xa nhất.'),
+   t(`The NPL ratio improved from ${move(3,0,0)}, but coverage stayed near half of bad loans (${val(3,1,lastYear,0)}). Demand deposits are only ${val(3,2,lastYear,0)} of deposits.`,`Nợ xấu cải thiện từ ${move(3,0,0)}, nhưng dự phòng chỉ quanh một nửa nợ xấu (${val(3,1,lastYear,0)}). Tiền gửi không kỳ hạn chỉ chiếm ${val(3,2,lastYear,0)}.`),
+   t(`NPL is lower and provisions exceed bad loans in every period. The lead is shrinking: coverage dropped from ${val(3,1,2,1)} in 2025 to ${val(3,1,lastYear,1)}, and the demand deposit share fell from ${move(3,2,1)}.`,`Nợ xấu thấp hơn và dự phòng lớn hơn nợ xấu ở mọi kỳ. Lợi thế đang thu hẹp: tỷ lệ bao phủ giảm từ ${val(3,1,2,1)} năm 2025 xuống ${val(3,1,lastYear,1)}, tỷ trọng tiền gửi không kỳ hạn giảm từ ${move(3,2,1)}.`)],
+  [t('This pillar scores the capital buffer. P/B and P/E are not scored: we only have them on one date, and a low or high multiple is not good or bad by itself.','Trụ cột này chấm bộ đệm vốn. P/B và P/E không tính điểm vì chỉ có số liệu tại một ngày, và mức định giá cao hay thấp tự nó không phải tốt hay xấu.'),
+   t(`CAR fell from ${move(4,0,0)} because risk-weighted assets grew faster than capital, and assets to equity rose from ${rise(4,2,0)}. The 2023 buffer lifts the average.`,`CAR giảm từ ${move(4,0,0)} vì tài sản có rủi ro tăng nhanh hơn vốn, tài sản trên vốn chủ tăng từ ${rise(4,2,0)}. Bộ đệm dày năm 2023 giúp điểm trung bình cao.`),
+   t(`CAR moved from ${rise(4,0,1)} and leverage hardly changed. TCB was behind in 2023 and is ahead in 9M 2026.`,`CAR đi từ ${rise(4,0,1)}, đòn bẩy gần như không đổi. TCB thấp hơn VPB năm 2023 nhưng đã vượt lên trong 9T/2026.`)]
+ ];
+ function radarShape(){
+  const y=scoreState.year,W=500,H=368,cx=250,cy=190,R=130,at=(k,r)=>{const a=-Math.PI/2+k*2*Math.PI/5;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
+  const path=r=>pillarRules.map((_,k)=>at(k,typeof r==='function'?r(k):r).map(v=>v.toFixed(1)).join(',')).join(' ');
+  let g=[2,4,6,8,10].map(n=>`<polygon class="rdRing" points="${path(R*n/10)}"/>`).join('')+pillarRules.map((_,k)=>{const [x,v]=at(k,R);return `<line class="rdRing" x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${v.toFixed(1)}"/>`}).join('');
+  g+=[2,4,6,8,10].map(n=>`<text class="rdTick" x="${cx+5}" y="${(cy-R*n/10+4).toFixed(1)}">${n}</text>`).join('');
+  g+=[0,1].map(i=>`<polygon class="rdArea r${i}" points="${path(k=>R*scoreOf(k,y,i)/10)}"/>`).join('');
+  g+=[0,1].map(i=>pillarRules.map((_,k)=>{const [x,v]=at(k,R*scoreOf(k,y,i)/10);return `<circle class="rdDot r${i}" cx="${x.toFixed(1)}" cy="${v.toFixed(1)}" r="4"/>`}).join('')).join('');
+  g+=pillarLabel.map((two,k)=>{const [x,v]=at(k,R+(k?30:22)),anchor=k===0?'middle':k<3?(k===1?'start':'middle'):(k===4?'end':'middle'),dx=k===1?-14:k===4?14:k===2?18:k===3?-18:0,top=k===0?v-14:v;
+   return `<g class="rdLabel${scoreState.open===k?' on':''}" data-pillar="${k}"><rect x="${(x+dx-(anchor==='start'?6:anchor==='end'?94:68)).toFixed(1)}" y="${(top-18).toFixed(1)}" width="${anchor==='middle'?136:100}" height="42" rx="8"/><text text-anchor="${anchor}" x="${(x+dx).toFixed(1)}" y="${top.toFixed(1)}"><tspan>${two[0]}</tspan><tspan x="${(x+dx).toFixed(1)}" dy="17">${two[1]}</tspan></text></g>`}).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('Scores out of 10 for five pillars. The buttons beside the chart list the same scores.','Điểm trên thang 10 của năm trụ cột. Các nút bên cạnh ghi cùng số điểm.')}">${g}</svg>`;
+ }
+ function whyPanel(){
+  const k=scoreState.open,y=scoreState.year;
+  if(k<0)return `<p class="rdHint">${t('Select a pillar on the chart or in the list to see why it got that score.','Bấm vào một trụ cột trên biểu đồ hoặc trong danh sách để xem vì sao có số điểm đó.')}</p>`;
+  const s=[0,1].map(i=>scoreOf(k,y,i)),gap=(Math.round(s[0]*10)-Math.round(s[1]*10))/10,ahead=gap>=0?0:1,when=y==='all'?t('Average of four periods','Trung bình bốn kỳ'):yearNames[y];
+  const part=pillarRules[k].map((r,c)=>({name:r[1],d:y==='all'?mean(ledger.map((_,n)=>marks[k][c][n][0].s-marks[k][c][n][1].s)):marks[k][c][y][0].s-marks[k][c][y][1].s}));
+  const best=[...part].sort((a,b)=>ahead?a.d-b.d:b.d-a.d)[0],other=[...part].sort((a,b)=>ahead?b.d-a.d:a.d-b.d)[0];
+  const lower=n=>n[0].toLowerCase()+n.slice(1),name=n=>/^(CIR|NIM|ROA|ROE)/.test(n)?n:lower(n);
+  const lead=Math.abs(gap)<.05?t('The two banks score the same.','Hai ngân hàng bằng điểm nhau.'):
+   t(`${bankName[ahead]} is ${one(Math.abs(gap))} points ahead, mainly on ${name(best.name)}.`,`${bankName[ahead]} cao hơn ${one(Math.abs(gap))} điểm, chủ yếu nhờ ${name(best.name)}.`)+
+   ((ahead?other.d>.05:other.d<-.05)?' '+t(`${bankName[1-ahead]} does better on ${name(other.name)}.`,`${bankName[1-ahead]} tốt hơn ở ${name(other.name)}.`):'');
+  const cell=(c,i)=>{const m=marks[k][c],u=pillarRules[k][c][4];return y==='all'?`<small>${show(m[0][i].v,u)} → ${show(m[lastYear][i].v,u)}</small><b>${one(mean(m.map(r=>r[i].s)))}</b>`:`<small>${show(m[y][i].v,u)}</small><b>${one(m[y][i].s)}</b>`};
+  return `<header><h3>${parts[k+1][0]}</h3><p>${when} · <b class="b0">VPB ${one(s[0])}</b> · <b class="b1">TCB ${one(s[1])}</b></p></header><p>${pillarNotes[k][0]}</p><p><b>${lead}</b></p>
+  <div class="rdScroll"><table class="rdTable"><thead><tr><th>${t('Criterion and scale','Tiêu chí và thang điểm')}</th><th>VPB</th><th>TCB</th></tr></thead><tbody>${pillarRules[k].map((r,c)=>`<tr><th scope="row">${r[1]}<small>${t('0 points at ','0 điểm: ')+show(r[2],r[4],0)+t(', 10 points at ',' · 10 điểm: ')+show(r[3],r[4],0)}</small></th><td class="b0">${cell(c,0)}</td><td class="b1">${cell(c,1)}</td></tr>`).join('')}<tr class="rdSum"><th scope="row">${t('Pillar score (simple average)','Điểm trụ cột (trung bình cộng)')}</th><td class="b0"><b>${one(s[0])}</b></td><td class="b1"><b>${one(s[1])}</b></td></tr></tbody></table></div>
+  <div class="rdNotes"><div><h4 class="b0">VPB, 2023–${yearNames[lastYear]}</h4><p>${pillarNotes[k][1]}</p></div><div><h4 class="b1">TCB, 2023–${yearNames[lastYear]}</h4><p>${pillarNotes[k][2]}</p></div></div>
+  <div class="chips">${pillarRules[k].map(r=>`<button class="chip" data-open="${r[0]}">${labelOf(r[0])}</button>`).join('')}</div>`;
+ }
+ function fillRadar(){
+  const y=scoreState.year,s=[0,1].map(i=>totalOf(y,i));
+  $('#rdChart').innerHTML=radarShape();
+  $('#rdList').innerHTML=pillarRules.map((_,k)=>`<button type="button" data-pillar="${k}" aria-expanded="${scoreState.open===k}" aria-controls="rdWhy"><span>${parts[k+1][0]}</span><b class="b0">${one(scoreOf(k,y,0))}</b><b class="b1">${one(scoreOf(k,y,1))}</b></button>`).join('')+`<div class="rdTotal"><span>${t('Average of five pillars','Trung bình năm trụ cột')}</span><b class="b0">${one(s[0])}</b><b class="b1">${one(s[1])}</b></div>`;
+  const z=[0,1].map(i=>totalOf('all',i)),n=[0,1].map(i=>totalOf(lastYear,i));
+  $('#rdSum').innerHTML=t(`Over the whole span TCB scores ${one(z[1])} and VPB ${one(z[0])}, because TCB’s asset quality and funding are much stronger. In ${yearNames[lastYear]} alone VPB edges ahead, ${one(n[0])} to ${one(n[1])}, on faster lending growth. The gap is small either way.`,`Tính cả giai đoạn, TCB đạt ${one(z[1])} điểm và VPB đạt ${one(z[0])} điểm, vì chất lượng tài sản và huy động của TCB tốt hơn hẳn. Riêng ${yearNames[lastYear]}, VPB nhỉnh hơn (${one(n[0])} so với ${one(n[1])}) nhờ cho vay tăng nhanh. Cả hai khoảng cách đều nhỏ.`);
+  $('#rdWhy').innerHTML=whyPanel();
+  $$('[data-score-year]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scoreYear===String(y)));
+ }
+ function radar(){
+  const spot=$('.limits');if(!spot)return;
+  spot.insertAdjacentHTML('beforebegin',`<section class="paper rdBox" id="groupScore"><span class="rdTag">${t('For reference only','Chỉ dùng làm tài liệu tham khảo')}</span><h2>${t('Our group’s own assessment','Đánh giá cá nhân của nhóm')}</h2>
+  <p>${t('We scored both banks from 0 to 10 on the five parts of the presentation, from 2023 to 9M 2026. Select a pillar to see the reasons.','Nhóm chấm hai ngân hàng từ 0 đến 10 theo năm phần của bài thuyết trình, từ năm 2023 đến 9T/2026. Bấm vào từng trụ cột để xem lý do.')}</p>
+  <div class="rdYears" role="group" aria-label="${t('Period','Kỳ')}">${[['all',t('All periods','Cả giai đoạn')],...yearNames.map((n,i)=>[i,n])].map(([v,n])=>`<button type="button" data-score-year="${v}">${n}</button>`).join('')}</div>
+  <div class="rdGrid"><div><div id="rdChart"></div><p class="rdKey"><span class="b0"><i></i>VPBank</span><span class="b1"><i></i>Techcombank</span></p></div><div id="rdList"></div></div>
+  <p id="rdSum"></p>
+  <div id="rdWhy" aria-live="polite"></div>
+  <details class="rdHow"><summary>${t('How we scored','Cách chấm điểm')}</summary><p>${t('Each criterion turns a reported figure into points on a straight line between the 0-point and 10-point marks shown in the table. Both banks and all periods share the same marks. Criteria within a pillar, and the five pillars, count equally. 9M 2026 profit is annualised (× 4/3). “All periods” is the average of the four periods.','Mỗi tiêu chí đổi số liệu thành điểm theo đường thẳng giữa mốc 0 điểm và 10 điểm ghi trong bảng. Hai ngân hàng và mọi kỳ dùng chung một thang. Các tiêu chí trong một trụ cột, và năm trụ cột với nhau, có trọng số bằng nhau. Lợi nhuận 9T/2026 được quy về cả năm (× 4/3). “Cả giai đoạn” là trung bình của bốn kỳ.')}</p><p>${t('The marks and equal weights are the group’s judgement, not a rating standard. The CAR and Tier 1 scales start at the 8% and 6% Basel minimums. Total scores are close, so other marks or weights could change the order. This is not a credit rating or investment advice.','Các mốc điểm và trọng số là lựa chọn của nhóm, không phải chuẩn xếp hạng. Thang CAR và vốn cấp 1 bắt đầu từ mức tối thiểu 8% và 6% của Basel. Tổng điểm hai ngân hàng sát nhau, nên đổi mốc hoặc trọng số có thể làm đổi thứ tự. Đây không phải xếp hạng tín nhiệm hay khuyến nghị đầu tư.')}</p></details></section>`);
+  fillRadar();
+  $('#groupScore').addEventListener('click',e=>{
+   const y=e.target.closest('[data-score-year]'),p=e.target.closest('[data-pillar]');
+   if(y){scoreState.year=y.dataset.scoreYear==='all'?'all':+y.dataset.scoreYear;fillRadar();return}
+   if(!p)return;
+   const k=+p.dataset.pillar,fromList=p.tagName==='BUTTON';scoreState.open=scoreState.open===k?-1:k;fillRadar();
+   if(fromList)$(`#rdList [data-pillar="${k}"]`).focus({preventScroll:true});
+   const box=$('#rdWhy').getBoundingClientRect();
+   if(scoreState.open>=0&&box.top>innerHeight-160)$('#rdWhy').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  });
+ }
+
+ return {lab,loans,radar,ratesPanel,refresh:()=>$('#lab')?fillLab():loans()};
 }
 
 // The data table and map share a single specification for each indicator.
@@ -3951,7 +4068,7 @@ function route(){
  else if(current==='metrics'){renderTable();if(p && Object.hasOwn(metrics,p))openMetric(p)}
  else if(current==='years'){if(comparable.includes(p))trend=p;renderYears()}
  else if(current==='simulators')renderSim(p);
- else if(current==='conclusion'){renderEnd();addEvidence(0)}
+ else if(current==='conclusion'){renderEnd();addEvidence(0);extra.radar()}
  else if(current==='guide'){renderStory(Number(p));addEvidence(story[Number(p)]?Number(p):1)}
  else if(current==='compare')extra.lab();
  else if(current==='news')newsOpen=news(p);
@@ -5343,7 +5460,7 @@ function route(){
  else if(current==='metrics'){renderTable();if(p && Object.hasOwn(metrics,p))openMetric(p)}
  else if(current==='years'){if(comparable.includes(p))trend=p;renderYears()}
  else if(current==='simulators')renderSim(p);
- else if(current==='conclusion'){renderEnd();addEvidence(0)}
+ else if(current==='conclusion'){renderEnd();addEvidence(0);extra.radar()}
  else if(current==='guide'){renderStory(Number(p));addEvidence(story[Number(p)]?Number(p):1)}
  else if(current==='compare')extra.lab();
  else if(current==='news')newsOpen=news(p);

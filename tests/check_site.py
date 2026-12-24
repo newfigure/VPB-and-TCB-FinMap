@@ -235,6 +235,19 @@ with sync_playwright() as pw:
         go(g, 'simulators', 300); n = g.locator('#main input[type=range]').count(); c.check(n > 0, 'Không thấy thanh kéo')
         for edge in ('min', 'max'):
             g.evaluate("e=>document.querySelectorAll('#main input[type=range]').forEach(i=>{i.value=i[e];i.dispatchEvent(new Event('input',{bubbles:true}))})", edge); g.wait_for_timeout(120); text_ok(c, g, f'kéo về {edge}')
+    with Case('Thao tác', 'Đánh giá của nhóm: 5 trụ cột, mọi kỳ đều có lời giải thích') as c:
+        go(g, 'conclusion', 400); num = lambda sel: [vn(x) for x in g.locator(sel).all_inner_texts()]
+        c.check('tham khảo' in g.inner_text('#groupScore'), 'Thiếu dòng chỉ dùng để tham khảo')
+        for y in ('all', '0', '1', '2', '3'):
+            g.click(f'[data-score-year="{y}"]'); rows = [num(f'#rdList [data-pillar="{k}"] b') for k in range(5)]; total = num('.rdTotal b')
+            for i, b in enumerate(('VPB', 'TCB')):
+                c.check(all(0 <= r[i] <= 10 for r in rows), f'{b}, kỳ {y}: điểm nằm ngoài 0 đến 10')
+                c.check(abs(sum(r[i] for r in rows) / 5 - total[i]) < .11, f'{b}, kỳ {y}: điểm trung bình không khớp năm trụ cột')
+            for k in range(5):
+                g.locator(f'#rdList [data-pillar="{k}"]').click(); why = g.inner_text('#rdWhy'); c.check(len(why) > 400 and not BAD.search(why), f'Trụ cột {k + 1}, kỳ {y}: thiếu lời giải thích')
+                c.check(num('#rdWhy .rdSum b') == rows[k], f'Trụ cột {k + 1}, kỳ {y}: điểm trong bảng khác điểm trong danh sách')
+                g.locator(f'#rdList [data-pillar="{k}"]').click()
+        g.locator('#rdChart [data-pillar="3"]').click(); c.check(g.locator('#rdWhy table').count() == 1, 'Bấm trên biểu đồ không mở lời giải thích')
     with Case('Thao tác', 'Nút quay lại và tiến tới của trình duyệt') as c:
         go(g, 'years', 250); go(g, 'compare', 250); g.go_back(); g.wait_for_timeout(300); c.check('years' in g.url, f'Quay lại sai trang: {g.url[-20:]}'); g.go_forward(); g.wait_for_timeout(300); c.check('compare' in g.url, 'Tiến tới sai trang')
     with Case('Thao tác', 'Địa chỉ sai không làm hỏng trang') as c:
