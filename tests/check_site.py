@@ -245,9 +245,14 @@ with sync_playwright() as pw:
                 c.check(abs(sum(r[i] for r in rows) / 5 - total[i]) < .11, f'{b}, kỳ {y}: điểm trung bình không khớp năm trụ cột')
             for k in range(5):
                 g.locator(f'#rdList [data-pillar="{k}"]').click(); why = g.inner_text('#rdWhy'); c.check(len(why) > 400 and not BAD.search(why), f'Trụ cột {k + 1}, kỳ {y}: thiếu lời giải thích')
-                c.check(num('#rdWhy .rdSum b') == rows[k], f'Trụ cột {k + 1}, kỳ {y}: điểm trong bảng khác điểm trong danh sách')
+                c.check(num('#rdWhy .rdSumLine b') == rows[k], f'Trụ cột {k + 1}, kỳ {y}: điểm trong bảng khác điểm trong danh sách')
+                items = g.locator('.rdItem'); c.check(items.count() >= 6, f'Trụ cột {k + 1}: chỉ có {items.count()} chỉ số, cần ít nhất 6')
+                if y == 'all':
+                    g.click('[data-open-all]')
+                    for n in range(items.count()):
+                        text = items.nth(n).inner_text(); c.check(len(text) > 500 and all(p in text for p in ('2023', '2024', '2025', '2026')), f'Trụ cột {k + 1}, chỉ số {n + 1}: thiếu lý do hoặc thiếu năm')
                 g.locator(f'#rdList [data-pillar="{k}"]').click()
-        g.locator('#rdChart [data-pillar="3"]').click(); c.check(g.locator('#rdWhy table').count() == 1, 'Bấm trên biểu đồ không mở lời giải thích')
+        g.locator('#rdChart [data-pillar="3"]').click(); c.check(g.locator('.rdItem[open]').count() == 1, 'Bấm trên biểu đồ không mở lời giải thích')
     with Case('Thao tác', 'Nút quay lại và tiến tới của trình duyệt') as c:
         go(g, 'years', 250); go(g, 'compare', 250); g.go_back(); g.wait_for_timeout(300); c.check('years' in g.url, f'Quay lại sai trang: {g.url[-20:]}'); g.go_forward(); g.wait_for_timeout(300); c.check('compare' in g.url, 'Tiến tới sai trang')
     with Case('Thao tác', 'Địa chỉ sai không làm hỏng trang') as c:
