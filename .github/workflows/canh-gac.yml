@@ -28,6 +28,8 @@ jobs:
         with:
           fetch-depth: 0
       - id: xem
+        env:
+          TRANG_THAI: ${{ vars.TRANG_THAI }}
         run: python3 tests/watch_site.py "https://${OWNER,,}.github.io/${GH_REPO#*/}/" canh-bao.md
       - if: steps.xem.outputs.title != ''
         env:
@@ -49,7 +51,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - run: |
+      - name: Có lộ file riêng tư hay khóa bí mật không
+        run: |
+          if ! python3 tests/check_secrets.py --range "$BEFORE" "$AFTER" > thay.md; then
+            cat thay.md
+            {
+              printf 'Tài khoản `%s` vừa đưa lên nhánh `%s` nội dung không được công khai:\n\n' "$ACTOR" "$REF"
+              cat thay.md
+              printf '\n**Nên làm ngay:**\n1. Nếu có khóa: hủy khóa đó ở nơi cấp và tạo khóa mới. Repo công khai nên xem như khóa đã lộ, xóa file là không đủ.\n2. Xóa file riêng tư khỏi repo.\n'
+            } > canh-bao.md
+            bash tests/notify_owner.sh "Cảnh báo an ninh: lộ file riêng tư hoặc khóa (${AFTER:0:7})" canh-bao.md
+          fi
+      - if: always()
+        run: |
           files=$(git diff --name-only "$BEFORE" "$AFTER" 2>/dev/null || git show --name-only --format= "$AFTER")
           write() {
             printf 'Tài khoản `%s` vừa thay đổi nhánh `%s`: https://github.com/%s/commit/%s\n\n%s\n\nFile đã đổi:\n\n```\n%s\n```\n\n**Nếu không phải bạn:** đổi mật khẩu GitHub, bật xác thực hai lớp, xem lại Settings → Collaborators.\n' \
@@ -58,7 +72,7 @@ jobs:
           if [[ " $OWNER $NGUOI_DUOC_PHEP " != *" $ACTOR "* ]]; then
             write 'Tài khoản này **không có** trong danh sách được phép.'
             bash tests/notify_owner.sh "Cảnh báo an ninh: người lạ thay đổi repo ($ACTOR)" canh-bao.md
-          elif grep -qE '^(\.github/|tests/|CNAME$)' <<<"$files"; then
+          elif grep -qE '^(\.github/|tests/|\.gitignore$|CNAME$)' <<<"$files"; then
             write 'File bảo vệ hoặc tên miền của trang vừa bị sửa.'
             bash tests/notify_owner.sh "Cảnh báo an ninh: file bảo vệ bị thay đổi (${AFTER:0:7})" canh-bao.md
           elif [[ "$FORCED" == true ]]; then

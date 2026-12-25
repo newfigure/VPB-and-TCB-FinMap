@@ -14,6 +14,9 @@ permissions:
 env:
   PLAYWRIGHT: playwright==1.63.0
 
+# Công tắc đóng/mở web: Settings → Secrets and variables → Actions → Variables → TRANG_THAI
+# "dong" là tạm đóng. Giá trị khác, hoặc chưa đặt, là mở.
+
 jobs:
   test:
     name: Kiểm tra bắt buộc (Chromium)
@@ -24,6 +27,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
+      - name: Chặn file riêng tư và khóa bí mật
+        run: python tests/check_secrets.py
       - run: pip install "$PLAYWRIGHT" && playwright install --with-deps chromium
       - run: python tests/check_site.py index.html
       - if: failure()
@@ -84,13 +89,15 @@ jobs:
   deploy:
     name: Đăng lên trang công khai
     needs: test # chỉ chạy khi kiểm tra bắt buộc đạt
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: vars.TRANG_THAI != 'dong' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
       contents: read
+    outputs:
+      mo_lai: ${{ steps.truoc.outputs.mo_lai }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -99,6 +106,13 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Trang có đang tạm đóng không
+        id: truoc
+        env:
+          URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: |
+          curl -sL -m 60 "$URL?t=$(date +%s)" -o truoc.html || true
+          if grep -qs 'name="finmap-dong-cua"' truoc.html; then echo 'mo_lai=true' >> "$GITHUB_OUTPUT"; fi
       - name: Gom file của trang
         run: |
           mkdir _site
@@ -113,3 +127,66 @@ jobs:
           path: _site
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  dong-web:
+    name: Tạm đóng website
+    # Không chờ kiểm tra, để đóng được ngay cả khi bản mới đang lỗi
+    if: vars.TRANG_THAI == 'dong' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Thay website bằng thông báo tạm đóng
+        run: |
+          mkdir _site
+          cp tests/dong-cua.html _site/index.html
+          cp tests/dong-cua.html _site/404.html
+          for f in google*.html CNAME; do
+            if [ -f "$f" ]; then cp "$f" _site/; fi
+          done
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  bao-dong-mo:
+    name: Báo email khi website đóng hoặc mở lại
+    needs: [deploy, dong-web]
+    if: always() && (needs.deploy.outputs.mo_lai == 'true' || (needs.dong-web.result != 'skipped' && github.event_name == 'workflow_dispatch'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      ACTOR: ${{ github.actor }}
+      DONG: ${{ needs.dong-web.result }}
+      MO: ${{ needs.deploy.result }}
+      RUN_ID: ${{ github.run_id }}
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          case "$DONG/$MO" in
+            success/*) viec='Website đã tạm đóng' ;;
+            skipped/success) viec='Website đã mở lại' ;;
+            skipped/*) viec='Chưa mở lại được website' ;;
+            *) viec='Chưa đóng được website' ;;
+          esac
+          printf 'Người chạy lệnh: `%s`\n\nChi tiết: %s\n\n**Nếu không phải bạn:** đổi mật khẩu GitHub, bật xác thực hai lớp, xem lại Settings → Collaborators.\n' "$ACTOR" "$RUN" > canh-bao.md
+          bash tests/notify_owner.sh "$viec (lần chạy $RUN_ID)" canh-bao.md

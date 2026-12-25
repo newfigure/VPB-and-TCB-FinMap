@@ -1,0 +1,19 @@
+# Lớp chặn thứ nhất: Git trên máy bỏ qua các file dưới đây.
+# Kéo thả file trên trang GitHub KHÔNG đi qua lớp này. Lớp thứ hai là tests/check_secrets.py.
+[Gg][Ii][Tt]hub neglect/
+bao-mat/
+ban-goc/
+ma-nguon/
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.p12
+*secret*
+*credential*
+!tests/check_secrets.py
+*.cmd
+*.ps1
+.DS_Store
+Thumbs.db
