@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wVBsnRHm8OSkmSr6p0OC0q1TL3YmC4iHgQ50M7EaekY=' 'sha256-n1Se1mqd/k4IbIp1IXCqEn/J6rZF1HNEDa21+fB1Uu4='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wVBsnRHm8OSkmSr6p0OC0q1TL3YmC4iHgQ50M7EaekY=' 'sha256-x2BDe8UTVihN5HcvVHnaF+Slu82JRVe/2bEZss/xOwc='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(window.top!==window.self){const u="https://newfigure.github.io/VPB-and-TCB-FinMap/"||location.href;window.stop();document.documentElement.innerHTML='<body style="font:18px sans-serif;padding:32px"><a target="_top"></a></body>';const k=document.querySelector('a');k.href=u;k.textContent='Mở FinMap tại trang gốc / Open FinMap on its own site'}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1639,7 +1639,7 @@ nav.nNear{overflow:visible;height:auto}.nNear a{white-space:normal!important;dis
 .labTable.dated th small{display:block;font-weight:400;font-size:.8rem;line-height:1.4;opacity:.75;margin-top:2px}
 .rdBox{margin-top:20px;padding:clamp(22px,2.4vw,37px)}.rdBox p{margin:12px 0}.rdTag{display:inline-block;margin-bottom:12px;padding:5px 12px;border-radius:8px;background:#fff3d6;color:#6b4a00;font-size:.875rem;font-weight:600}
 .rdYears{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.rdYears button{font:inherit;font-size:.94rem;font-weight:600;padding:8px 15px;border:1px solid #cfe0da;border-radius:9px;background:#fff;color:var(--sub);cursor:pointer}.rdYears button[aria-pressed=true]{background:#0d4e48;border-color:#0d4e48;color:#fff}
-.rdGrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,44px);align-items:center}#rdChart svg{display:block;width:100%;max-width:560px;margin:auto}
+.rdGrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,44px);align-items:center}#rdChart svg{overflow:visible;display:block;width:100%;max-width:560px;margin:auto}
 .rdRing{fill:none;stroke:#c5d3ce;stroke-width:1}.rdTick{font-size:10px;fill:#5d736c}.rdArea{stroke-width:2.4;stroke-linejoin:round}.rdArea.r0{fill:#0087583d;stroke:#008758}.rdArea.r1{fill:#dc435133;stroke:#dc4351}.rdDot.r0{fill:#008758}.rdDot.r1{fill:#dc4351}
 .rdLabel{cursor:pointer}.rdLabel text{font-size:14px;font-weight:650;fill:#17332d}.rdLabel rect{fill:transparent}.rdLabel:hover rect{fill:#eaf5f1}.rdLabel.on rect{fill:#d6efe6}
 .rdKey{display:flex;justify-content:center;gap:22px;font-weight:600}.rdKey i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px}
@@ -1656,6 +1656,8 @@ nav.nNear{overflow:visible;height:auto}.nNear a{white-space:normal!important;dis
 .rdSumLine{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:10px;padding:0 16px;font-weight:650}.rdSumLine b{text-align:right;font-size:1.12rem}.whyNote{color:var(--sub)}
 .limits h3{margin:22px 0 0;font-size:1.08rem}.limits ul{margin:10px 0 0;padding-left:20px}.limits li{margin:9px 0;line-height:1.65}
 @media(max-width:510px){.rdItem summary{grid-template-columns:minmax(0,1fr) 34px 34px;padding:11px 12px}.rdName small{display:block;margin-right:0;font-size:.86rem}.rdYearsTable th,.rdYearsTable td{padding:8px 3px;font-size:.86rem}.rdYearsTable small{font-size:.76rem}.rdBody{padding:4px 12px 14px}.rdSumLine{grid-template-columns:minmax(0,1fr) 34px 34px;padding:0 13px}}
+
+.nNote a{text-decoration:underline;text-underline-offset:3px}@media(max-width:360px){.stack i{font-size:.68rem}}
 .nodeDate{display:block;text-align:center;font-size:.75rem;line-height:1.2;color:var(--dim);margin-top:2px}
 :lang(ko){font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 :lang(ko) :is(button,input,select,h1,h2,h3,h4,em,i,cite){font-family:inherit}
@@ -1690,6 +1692,24 @@ const deployments=false;
 const languages={};
 let activeLanguage='en', release=()=>({}), currentPath='home';
 try{activeLanguage={vi:'vi',ko:'ko'}[localStorage.getItem('finmapClubLanguage')]||'en'}catch{}
+// An open panel is one step in the browser history, so Back closes the panel and leaves the page as it was.
+const panelOpen=()=>!!document.querySelector('dialog[open]'),panelsHeard=new WeakSet();
+addEventListener('popstate',()=>{if(!history.state?.panel)document.querySelectorAll('dialog[open]').forEach(d=>d.close())});
+function showPanel(d){
+ d.showModal();
+ if(deployments)return;
+ // A panel that has its own address (#metrics/roe) already is a step.
+ if(!/^#metrics\/./.test(location.hash)||history.state?.panel)try{history[history.state?.panel?'replaceState':'pushState']({panel:true},'')}catch{return}
+ if(panelsHeard.has(d))return;panelsHeard.add(d);
+ d.addEventListener('close',()=>{if(!panelOpen()&&history.state?.panel)history.back()});
+}
+// Search order: the exact name or abbreviation, then names that start with the words, then a word inside, then any match.
+function bestFirst(list,q,key){
+ const k=key(q);if(!k)return list;
+ const rank=m=>{const own=[m.abbr,m.short,m.name];if(own.some(x=>key(x)===k))return 0;if(own.some(x=>key(x).startsWith(k)))return 1;
+  return [...own,m.en].some(x=>(x||'').split(/[\s/(),·-]+/).some((_,i,w)=>key(w.slice(i).join('')).startsWith(k)))?2:3};
+ return list.map(m=>[rank(m),m]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+}
 const isKo=()=>activeLanguage==='ko',localDate=s=>isKo()?String(s).replace(/(\d\d)\/(\d\d)\/(\d{4})/g,'$3.$2.$1'):s;
 const axisText=s=>isKo()?String(s).replace(/^Q(\d) (?:20)?(\d\d)$/,'’$2.$1분기').replace(/^2026년 1~9월$/,'’26.1~9월'):s;
 const koTerm={"real GDP":"실질 GDP","real gross capital formation":"실질 총자본형성","real final consumption":"실질 최종소비지출","average CPI":"평균 소비자물가지수(CPI)","The change in the volume of goods and services Vietnam produces, after removing price effects.":"가격 변동의 영향을 제외하고 베트남이 생산한 재화와 서비스의 양이 얼마나 변했는지를 나타냅니다.","Growth in investment in assets such as equipment and buildings, including changes in inventories.":"재고 증감을 포함하여 설비와 건물 등 자산에 대한 투자가 얼마나 늘었는지를 나타냅니다.","How much more households and government consume in real terms.":"가계와 정부의 소비가 실질 기준으로 얼마나 늘었는지를 나타냅니다.","How much the average cost of a representative basket of goods and services has changed.":"대표적인 상품과 서비스로 구성된 장바구니의 평균 비용이 얼마나 변했는지를 나타냅니다."};
@@ -2024,7 +2044,7 @@ function installNews(c){
  const scopeName=s=>s==='i'?t('International','Quốc tế',"국제"):t('Domestic','Nội địa',"국내");
  const pic=(n,big='')=>`<div class="nCover ${big}"><img src="${newsPhotos[n.img][0]}" alt="${n.alt}" ${big?'':'loading="lazy"'} decoding="async"></div>`;
  const credit=n=>{const [,by,,,page]=newsPhotos[n.img],un=page.includes('unsplash');return `<figcaption>${n.alt}. ${t('Photo','Ảnh',"사진")}: ${un?`<a href="${page}" target="_blank" rel="noopener">${by}, Unsplash</a>`:by}</figcaption>`};
- const zoom=n=>{const d=document.createElement('dialog');d.className='nLight';d.setAttribute('aria-label',n.alt);d.innerHTML=`<img src="${newsPhotos[n.img][0]}" alt="${n.alt}"><p>${n.alt}</p><button type="button">${t('Close','Đóng',"닫기")}</button>`;d.addEventListener('click',()=>d.close());d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()};
+ const zoom=n=>{const d=document.createElement('dialog');d.className='nLight';d.setAttribute('aria-label',n.alt);d.innerHTML=`<img src="${newsPhotos[n.img][0]}" alt="${n.alt}"><p>${n.alt}</p><button type="button">${t('Close','Đóng',"닫기")}</button>`;d.addEventListener('click',()=>d.close());d.addEventListener('close',()=>d.remove());document.body.append(d);showPanel(d)};
  const meta=n=>`<div class="nMeta"><time datetime="${n.date}">${n.eff?t('Issued ','Ban hành ',"공포 "):''}${day(n.date)}</time>${n.eff?`<span>${t('In force ','Hiệu lực ',"시행 ")}${day(n.eff)}</span>`:''}<span class="nTag">${scopeName(n.scope)}</span>${banks(n)}</div>`;
  const calm=()=>!Element.prototype.animate||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const glide='cubic-bezier(.2,.74,.19,1)';
@@ -2102,6 +2122,7 @@ function installExtras(c){
  const lines=[];
  function niceStep(span){const raw=span/4||1,p=10**Math.floor(Math.log10(raw));return [1,2,2.5,5,10].map(x=>x*p).find(x=>x>=raw)||raw}
  // sets: [{name,color,dash,values}]
+ const inkOn=hex=>{const [r,g,b]=[1,3,5].map(k=>{const x=parseInt(hex.slice(k,k+2),16)/255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b>.183?'#001e1a':'#fff'};
  function lineChart(host,labels,sets,u,fromZero){
   labels=labels.map(axisText);
   const all=sets.flatMap(s=>s.values).filter(Number.isFinite);
@@ -2109,7 +2130,7 @@ function installExtras(c){
   const W=Math.max(270,host.clientWidth||600),H=host.id==='labTrend'&&W>390?370:W<460?235:265,L=52,R=16,T=16,Bm=30;
   let lo=Math.min(...all),hi=Math.max(...all);if(fromZero||lo>0&&lo<hi*.4)lo=Math.min(0,lo);
   const step=niceStep(hi-lo||Math.abs(hi)||1);lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;if(hi===lo)hi+=step;
-  const X=i=>L+18+(W-L-R-36)*(labels.length>1?i/(labels.length-1):.5),Y=v=>T+(H-T-Bm)*(hi-v)/(hi-lo),skip=Math.ceil(labels.length*46/(W-L-R));
+  const X=i=>L+18+(W-L-R-36)*(labels.length>1?i/(labels.length-1):.5),Y=v=>T+(H-T-Bm)*(hi-v)/(hi-lo),wide=l=>[...String(l)].reduce((n,x)=>n+(x>='\uac00'?12.5:7),0),fits=k=>labels.every((l,i)=>(labels.length-1-i)%k||i<k||X(i)-X(i-k)>=(wide(l)+wide(labels[i-k]))/2+5);let skip=Math.ceil(labels.length*46/(W-L-R));while(skip<labels.length&&!fits(skip))skip++;
   let g='';
   for(let v=lo;v<=hi+step/9;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${show(v,u,Number.isInteger(step)?0:step<.1?2:1)}</text>`;
   labels.forEach((l,i)=>{if((labels.length-1-i)%skip===0)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${l}</text>`});
@@ -2137,13 +2158,13 @@ function installExtras(c){
    };
    step(t0);
   }
-  svg.onpointermove=e=>{
+  svg.onpointerdown=svg.onpointermove=e=>{
    const x=(e.clientX-svg.getBoundingClientRect().left);let i=0;labels.forEach((_,j)=>{if(Math.abs(X(j)-x)<Math.abs(X(i)-x))i=j});
    cross.removeAttribute('hidden');cross.setAttribute('x1',X(i));cross.setAttribute('x2',X(i));
    tip.hidden=false;tip.innerHTML='<b>'+labels[i]+'</b>'+sets.map(s=>`<span><i style="background:${s.color}"></i>${s.name}<strong>${show(s.values[i],u)}</strong></span>`).join('');
    tip.style.left=Math.min(Math.max(0,X(i)+12),W-tip.offsetWidth-4)+'px';if(X(i)+12+tip.offsetWidth>W)tip.style.left=Math.max(0,X(i)-tip.offsetWidth-12)+'px';
   };
-  svg.onpointerleave=()=>{tip.hidden=true;cross.setAttribute('hidden','')};
+  svg.onpointerleave=e=>{if(e.pointerType==='touch')return;tip.hidden=true;cross.setAttribute('hidden','')};
  }
  const yr=()=>c.yearNames,p=()=>c.period();
  const panel=(cls,title,body,side='',src='')=>`<section class="labPanel ${cls}"><header><h2>${title}</h2>${side}</header>${body}${src}</section>`;
@@ -2305,7 +2326,7 @@ function installExtras(c){
   const grow=(k,i)=>y?(h[k][i]/ledger[y-1].h[k][i]-1)*100:null;
   const top=['p_re','p_hh','p_cons'].map(k=>{const n=purposes.find(x=>x[0]===k)[1];return `<article class="paper loanStat"><h3>${n}</h3><p><b class="b0">${format(share(k,0),1)}%</b><i></i><b class="b1">${format(share(k,1),1)}%</b></p><small>${y?t('Balance vs ','Dư nợ so với ',"잔액 증감, 기준일 ")+c.cutoff[y-1]+' · VPB '+(grow(k,0)>0?'+':'')+format(grow(k,0),1)+'% · TCB '+(grow(k,1)>0?'+':'')+format(grow(k,1),1)+'%':t('Share of gross loans','Tỷ trọng trong tổng dư nợ',"총대출금 대비 비중")}</small></article>`}).join('');
   const split=y>=2?(y===3?[65,6,13,6,5,4]:[70,7,12,3,4,4]):null;
-  const bar=(items,cols)=>`<div class="stack light">${items.map(([n,v],j)=>`<i style="width:${v}%;background:${cols[j]}" title="${n} · ${format(v,1)}%">${v>9?format(v,0)+'%':''}</i>`).join('')}</div><ul class="loanKey">${items.map(([n,v],j)=>`<li><i style="background:${cols[j]}"></i>${n} <b>${format(v,v%1?1:0)}%</b></li>`).join('')}</ul>`;
+  const bar=(items,cols)=>`<div class="stack light">${items.map(([n,v],j)=>`<i style="width:${v}%;background:${cols[j]};color:${inkOn(cols[j])}" title="${n} · ${format(v,1)}%">${v>9?format(v,0)+'%':''}</i>`).join('')}</div><ul class="loanKey">${items.map(([n,v],j)=>`<li><i style="background:${cols[j]}"></i>${n} <b>${format(v,v%1?1:0)}%</b></li>`).join('')}</ul>`;
   const v=sectorBook[y][0],hhV=v[1]+v[2],cols=['#309384','#dd9d43','#5375a5','#c8635a','#a59acb','#9aa7a5'];
   const order=sectorNames.map((n,j)=>j).filter(j=>j!==1&&j!==2&&j!==3);
   const cell=(x,i)=>`<td>${x?format(x/1000):'—'}</td><td class="b${i}">${x?format(x/h.purposeTotal[i]*100,2)+'%':'—'}</td>`;
@@ -2316,8 +2337,8 @@ function installExtras(c){
   <p class="ySmall">${t('Both banks are divided by gross customer loans, including margin lending. Techcombank’s own note leaves margin lending out of the base, so it reports 25.12% for real estate at September 2026 where this page shows 23.53%.','Cả hai ngân hàng cùng chia cho tổng dư nợ gộp, gồm cho vay ký quỹ. Thuyết minh của Techcombank loại phần ký quỹ khỏi mẫu số nên ghi tỷ trọng bất động sản là 25,12% tại tháng 9/2026, còn trang này là 23,53%.',"두 은행 모두 신용거래융자를 포함한 고객 총대출금으로 나누었습니다. Techcombank의 주석은 신용거래융자를 분모에서 제외하므로 2026년 9월 부동산업 비중을 25.12%로 기재하였으며, 이 페이지의 값은 23.53%입니다.")}${y===1?' '+t('For 2024, VPBank figures follow the original 2024 report (VND 692,876 billion), before the reclassification in the 2025 report.','Năm 2024, số của VPBank theo báo cáo gốc năm 2024 (692.876 tỷ đồng), trước khi báo cáo năm 2025 phân loại lại.',"2024년 VPBank 수치는 2025년 보고서의 재분류 이전인 2024년 최초 보고서(692조 8,760억 동)를 따릅니다."):''}</p>${evidenceLinks(purposeSource[y])}</section>
   <section class="paper yCard"><h2>${t('Inside personal lending: homes or consumption?','Bên trong cho vay cá nhân: mua nhà hay tiêu dùng?',"개인대출의 구성: 주택 구입과 소비")}</h2><div class="loanSplit"><div><h3 class="b0">VPBank · ${format(hhV/1000)} ${unit}</h3>${bar([[t('Living and household consumption','Tiêu dùng, sinh hoạt hộ gia đình',"생활 및 가계 소비"),v[1]/hhV*100],[t('Homes and land use rights','Mua nhà, quyền sử dụng đất',"주택 및 토지사용권"),v[2]/hhV*100]],[cols[1],cols[0]])}<p class="ySmall">${t('Two separate lines in note 10.4.','Hai dòng riêng trong thuyết minh 10.4.',"주석 10.4에 두 항목으로 구분되어 있습니다.")}</p>${evidenceLinks(purposeSource[y].split(' ')[0])}</div>
   <div><h3 class="b1">Techcombank · ${split?(y===3?format(419000):format(372000))+' '+unit:t('not disclosed by purpose','không tách theo mục đích',"용도별 미공시")}</h3>${split?bar([[t('Mortgages','Vay mua nhà',"주택담보대출"),split[0]],[t('Credit cards','Thẻ tín dụng',"신용카드"),split[1]],[t('Margin lending','Cho vay ký quỹ',"신용거래융자"),split[2]],[t('Unsecured loans','Tín chấp',"신용대출"),split[3]],['SME',split[4]],[t('Home equity, auto and other','Thế chấp nhà, mua xe và khác',"주택담보 생활자금, 자동차 및 기타"),split[5]]],cols)+`<p class="ySmall">${t('The statements give a single line for individuals. This split comes from the investor presentation and also covers small and medium-sized enterprises (SME) and margin lending. Rounded shares may not add to exactly 100%.','Báo cáo tài chính chỉ có một dòng cho vay cá nhân. Cơ cấu này lấy từ tài liệu nhà đầu tư, gồm cả doanh nghiệp nhỏ và vừa (SME) và cho vay ký quỹ. Tỷ lệ đã làm tròn nên tổng có thể lệch 100%.',"재무제표에는 개인대출이 한 항목으로 표시됩니다. 이 구성은 투자자 설명자료에서 가져왔으며 중소기업(SME) 대출과 신용거래융자도 포함합니다. 반올림으로 합계가 정확히 100%가 아닐 수 있습니다.")}</p>${evidenceLinks('tcir:13')}`:`<p class="ySmall">${t('The team has a product split for end-2025 and September 2026 only. Choose one of those periods.','Nhóm chỉ có cơ cấu sản phẩm tại cuối 2025 và tháng 9/2026. Hãy chọn một trong hai kỳ này.',"팀이 확보한 상품별 구성은 2025년 말과 2026년 9월뿐입니다. 두 시점 중 하나를 선택하십시오.")}</p>`}</div></div></section>
-  <section class="paper yCard"><h2>${t('How has the mix changed?','Cơ cấu thay đổi thế nào?',"대출 구성의 변화")}</h2><div class="labScroll"><table class="yTable loanTrend"><thead><tr><th rowspan="2">${t('Share of gross loans','Tỷ trọng dư nợ',"총대출금 대비 비중")}</th><th colspan="4" class="b0">VPBank</th><th colspan="4" class="b1">Techcombank</th></tr><tr>${[0,1].map(()=>['2023','2024','2025',t('Sep 26','T9/26',"’26.9월")].map(x=>`<th>${x}</th>`).join('')).join('')}</tr></thead><tbody>${purposes.map(([k,n])=>`<tr><th scope="row">${n}</th>${[0,1].map(i=>[0,1,2,3].map(yy=>{const s=share(k,i,yy);return `<td class="${yy===y?'ySel':''}" style="--heat:${Math.min(40,s).toFixed(1)}%">${format(s,1)}%</td>`}).join('')).join('')}</tr>`).join('')}</tbody></table></div><p class="ySmall">${t('Darker cells mark larger shares.','Ô đậm hơn ứng với tỷ trọng lớn hơn.',"색이 진할수록 비중이 큽니다.")}</p><a class="storyLink" href="#compare" data-lab="purposeLab">${icon('sliders',18)}${t('Open these shares in the comparison tool','Mở các tỷ trọng này trong công cụ so sánh',"비교 도구에서 이 비중 보기")}</a></section>
-  <section class="paper yCard"><h2>${t('All sectors in the notes','Toàn bộ ngành trong thuyết minh',"주석에 기재된 전체 업종")} · ${c.cutoff[y]}</h2><div class="labScroll"><table class="yTable loanAll"><thead><tr><th>${t('Sector','Ngành',"업종")}</th><th class="b0">VPB (${t('VND bn','tỷ đồng',"십억 동")})</th><th class="b0">%</th><th class="b1">TCB (${t('VND bn','tỷ đồng',"십억 동")})</th><th class="b1">%</th></tr></thead><tbody>${rowOf(0)}<tr><th scope="row">${t('Individuals and households','Cá nhân và hộ gia đình',"개인 및 가계")}</th>${[0,1].map(i=>cell(h.p_hh[i],i)).join('')}</tr>${[1,2].map(j=>`<tr class="sub"><th scope="row">${sectorNames[j][vi?2:isKo()?3:1]}</th>${cell(sectorBook[y][0][j],0)}<td colspan="2">${t('not split','không tách',"구분 없음")}</td></tr>`).join('')}${order.filter(j=>j).map(rowOf).join('')}<tr class="yTotal"><th scope="row">${t('Gross customer loans','Tổng dư nợ gộp',"고객 총대출금")}</th>${[0,1].map(i=>`<td>${format(h.purposeTotal[i]/1000)}</td><td>100%</td>`).join('')}</tr></tbody></table></div>${evidenceLinks(purposeSource[y])}</section></div>`;
+  <section class="paper yCard"><h2>${t('How has the mix changed?','Cơ cấu thay đổi thế nào?',"대출 구성의 변화")}</h2><div class="labScroll" tabindex="0"><table class="yTable loanTrend"><thead><tr><th rowspan="2">${t('Share of gross loans','Tỷ trọng dư nợ',"총대출금 대비 비중")}</th><th colspan="4" class="b0">VPBank</th><th colspan="4" class="b1">Techcombank</th></tr><tr>${[0,1].map(()=>['2023','2024','2025',t('Sep 26','T9/26',"’26.9월")].map(x=>`<th>${x}</th>`).join('')).join('')}</tr></thead><tbody>${purposes.map(([k,n])=>`<tr><th scope="row">${n}</th>${[0,1].map(i=>[0,1,2,3].map(yy=>{const s=share(k,i,yy);return `<td class="${yy===y?'ySel':''}" style="--heat:${Math.min(40,s).toFixed(1)}%">${format(s,1)}%</td>`}).join('')).join('')}</tr>`).join('')}</tbody></table></div><p class="ySmall">${t('Darker cells mark larger shares.','Ô đậm hơn ứng với tỷ trọng lớn hơn.',"색이 진할수록 비중이 큽니다.")}</p><a class="storyLink" href="#compare" data-lab="purposeLab">${icon('sliders',18)}${t('Open these shares in the comparison tool','Mở các tỷ trọng này trong công cụ so sánh',"비교 도구에서 이 비중 보기")}</a></section>
+  <section class="paper yCard"><h2>${t('All sectors in the notes','Toàn bộ ngành trong thuyết minh',"주석에 기재된 전체 업종")} · ${c.cutoff[y]}</h2><div class="labScroll" tabindex="0"><table class="yTable loanAll"><thead><tr><th>${t('Sector','Ngành',"업종")}</th><th class="b0">VPB (${t('VND bn','tỷ đồng',"십억 동")})</th><th class="b0">%</th><th class="b1">TCB (${t('VND bn','tỷ đồng',"십억 동")})</th><th class="b1">%</th></tr></thead><tbody>${rowOf(0)}<tr><th scope="row">${t('Individuals and households','Cá nhân và hộ gia đình',"개인 및 가계")}</th>${[0,1].map(i=>cell(h.p_hh[i],i)).join('')}</tr>${[1,2].map(j=>`<tr class="sub"><th scope="row">${sectorNames[j][vi?2:isKo()?3:1]}</th>${cell(sectorBook[y][0][j],0)}<td colspan="2">${t('not split','không tách',"구분 없음")}</td></tr>`).join('')}${order.filter(j=>j).map(rowOf).join('')}<tr class="yTotal"><th scope="row">${t('Gross customer loans','Tổng dư nợ gộp',"고객 총대출금")}</th>${[0,1].map(i=>`<td>${format(h.purposeTotal[i]/1000)}</td><td>100%</td>`).join('')}</tr></tbody></table></div>${evidenceLinks(purposeSource[y])}</section></div>`;
  }
  function copyTable(){
   const head=[t('Metric','Chỉ số',"지표"),...yr().flatMap(y=>[y+' VPB',y+' TCB'])];
@@ -3376,7 +3397,7 @@ function flagIcon(lang){
 function languageControl(){
  const names={vi:'Tiếng Việt',en:'English',ko:'한국어'},label=t('Language','Ngôn ngữ');
  return `<div class="languagePicker">
- <button type="button" id="languageButton" aria-expanded="false" aria-controls="languagesList" aria-label="${label} · ${names[activeLanguage]}">
+ <button type="button" id="languageButton" aria-expanded="false" aria-controls="languagesList" aria-label="${label} · ${names[activeLanguage]} (${activeLanguage.toUpperCase()})">
  ${flagIcon(activeLanguage)}<span>${activeLanguage.toUpperCase()}</span>${icon('down',17)}</button>
  <div id="languagesList" role="group" aria-label="${label}" hidden>
  ${Object.entries(names).map(([k,name])=>`<button type="button" lang="${k}" data-lang="${k}" aria-pressed="${k===activeLanguage}">${flagIcon(k)}<span>${name}</span><svg class="selectedLanguage" viewBox="0 0 18 18" width="17" height="17" aria-hidden="true"><path d="m3 9 4 4 8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('')}
@@ -3560,6 +3581,7 @@ function recompute(node,reset=false){
  out.textContent=x==null?(incomplete?t('Enter all values as numbers.','Nhập đủ các ô bằng số.'):t('Check the inputs. The denominator must be positive.','Kiểm tra đầu vào. Mẫu số phải lớn hơn 0.')):
   methodResult(m,x)+' · '+(match?t('Matches at table precision','Khớp sau làm tròn'):t('Table shows ','Bảng ghi ')+methodResult(m,num(m.values[spec.i])));
 }
+listen(sheet,'close',()=>{if(!sheet.open&&/^metrics\/./.test(currentPath)&&location.hash==='#'+currentPath)recordPath('metrics')});
 listen(sheet,'input',e=>{const node=e.target.closest('[data-calc]');if(node)recompute(node)});
 listen(sheet,'click',e=>{const restore=e.target.closest('[data-restore]');if(restore)recompute(restore.closest('[data-calc]'),true)});
 function checkWork(m,q,n){
@@ -3728,7 +3750,7 @@ function pastInspector(m){
 function openAnnual(k){
  const m=atYear(metrics[k]);
  sheet.innerHTML=`<div class="sheetBody">${dialogHistory.length>1?'<button class="backLink" data-act="backDetail">← '+labelOf(dialogHistory.at(-2))+'</button>':''}${metricHead(m,true)}${pastExplanation(m)}${extra.whyBlock(k)}<div class="detailLinks"><a class="primary" href="#map/${m.part}/${k}">${icon('nodes',18)}${t('View on map','Xem trên bản đồ')}</a></div></div>`;
- if(!sheet.open)sheet.showModal();
+ if(!sheet.open)showPanel(sheet);
 }
 
 const yChoice=(key,label)=>`<button type="button" data-trend="${key}" aria-pressed="${trend===key}">${label}</button>`;
@@ -4004,18 +4026,18 @@ function openMetric(id,how='new'){
  '<div class="detailLinks"><a class="primary" href="#map/'+m.part+'/'+id+'">'+icon('nodes',18)+'View on map</a>'+(sim?'<a class="outline" href="#simulators/'+sim+'">'+icon('sliders',18)+'Run scenario</a>':'')+'</div>'+
  (edges.length?'<section class="explain"><h3>How does this connect?</h3><div class="relationList">'+edges.map(e=>connection(e,id)).join('')+'</div></section>':'')+
  '<section class="explain"><h3>Explore next</h3><div class="chips">'+m.next.map(k=>chip(k)).join('')+'</div></section><section class="explain"><h3>Sources</h3>'+metricSources(m)+'</section></div>';
- if(!sheet.open)sheet.showModal();
+ if(!sheet.open)showPanel(sheet);
  sheet.scrollTop=0;$('.meta button',sheet).focus({preventScroll:true});
 }
 function searchResults(q){
- const result=Object.values(metrics).filter(m=>inSearch(m,q));
+ const result=bestFirst(Object.values(metrics).filter(m=>inSearch(m,q)),q,keyText);
  return (q?'':'<h4>Suggested metrics</h4>')+(result.length?(q?result:['ppop','car','pb','roe','npl','casa','stock'].map(k=>metrics[k])).map(m=>'<button class="result" data-open="'+m.id+'">'+badge(m)+'<span><b>'+m.name+'</b><small>'+m.en+' · Section '+m.part+'</small></span><b>'+m.abbr+'</b></button>').join(''):'<p class="empty">No matches. Try NIM, P/B or “provisions”.</p>');
 }
 function openFind(){
  if(sheet.open||lookup.open)return;
  lookup.innerHTML='<div class="findRow">'+icon('search',22)+'<label class="sr" id="lookupTitle" for="findInput">Find a metric</label><input id="findInput" type="search" placeholder="Search by name or abbreviation" autocomplete="off">'+iconBtn('close','close','Close')+'</div><div id="matches"></div>';
  $('#findInput').value=lastFind;$('#matches').innerHTML=searchResults(lastFind);
- lookup.showModal();$('#findInput').select();
+ showPanel(lookup);$('#findInput').select();
 }
 function nodeHTML(k,r,c){
  const m=atYear(metrics[k]), single=m.values.length===1;
@@ -4269,7 +4291,7 @@ function goTo(path,replace=false){
  if(clean==='main'){main.focus();return}
  if(clean==='top'){window.scrollTo({top:0,behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?'auto':'smooth'});$('#mast .clubBrand').focus({preventScroll:true});return}
  if(!deployments&&currentPath!==clean){
-  try{history[replace?'replaceState':'pushState'](null,'','#'+clean)}catch{}
+  try{history[replace||history.state?.panel?'replaceState':'pushState'](null,'','#'+clean)}catch{}
  }
  currentPath=clean;
  route();
@@ -4767,7 +4789,7 @@ function flagIcon(lang){
 function languageControl(){
  const names={vi:'Tiếng Việt',en:'English',ko:'한국어'},label=t('Language','Ngôn ngữ');
  return `<div class="languagePicker">
- <button type="button" id="languageButton" aria-expanded="false" aria-controls="languagesList" aria-label="${label} · ${names[activeLanguage]}">
+ <button type="button" id="languageButton" aria-expanded="false" aria-controls="languagesList" aria-label="${label} · ${names[activeLanguage]} (${activeLanguage.toUpperCase()})">
  ${flagIcon(activeLanguage)}<span>${activeLanguage.toUpperCase()}</span>${icon('down',17)}</button>
  <div id="languagesList" role="group" aria-label="${label}" hidden>
  ${Object.entries(names).map(([k,name])=>`<button type="button" lang="${k}" data-lang="${k}" aria-pressed="${k===activeLanguage}">${flagIcon(k)}<span>${name}</span><svg class="selectedLanguage" viewBox="0 0 18 18" width="17" height="17" aria-hidden="true"><path d="m3 9 4 4 8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('')}
@@ -4951,6 +4973,7 @@ function recompute(node,reset=false){
  out.textContent=x==null?(incomplete?t('Enter all values as numbers.','Nhập đủ các ô bằng số.'):t('Check the inputs. The denominator must be positive.','Kiểm tra đầu vào. Mẫu số phải lớn hơn 0.')):
   methodResult(m,x)+' · '+(match?t('Matches at table precision','Khớp sau làm tròn'):t('Table shows ','Bảng ghi ')+methodResult(m,num(m.values[spec.i])));
 }
+listen(sheet,'close',()=>{if(!sheet.open&&/^metrics\/./.test(currentPath)&&location.hash==='#'+currentPath)recordPath('metrics')});
 listen(sheet,'input',e=>{const node=e.target.closest('[data-calc]');if(node)recompute(node)});
 listen(sheet,'click',e=>{const restore=e.target.closest('[data-restore]');if(restore)recompute(restore.closest('[data-calc]'),true)});
 function checkWork(m,q,n){
@@ -5119,7 +5142,7 @@ function pastInspector(m){
 function openAnnual(k){
  const m=atYear(metrics[k]);
  sheet.innerHTML=`<div class="sheetBody">${dialogHistory.length>1?'<button class="backLink" data-act="backDetail">← '+labelOf(dialogHistory.at(-2))+'</button>':''}${metricHead(m,true)}${pastExplanation(m)}${extra.whyBlock(k)}<div class="detailLinks"><a class="primary" href="#map/${m.part}/${k}">${icon('nodes',18)}${t('View on map','Xem trên bản đồ')}</a></div></div>`;
- if(!sheet.open)sheet.showModal();
+ if(!sheet.open)showPanel(sheet);
 }
 
 const yChoice=(key,label)=>`<button type="button" data-trend="${key}" aria-pressed="${trend===key}">${label}</button>`;
@@ -5395,18 +5418,18 @@ function openMetric(id,how='new'){
  '<div class="detailLinks"><a class="primary" href="#map/'+m.part+'/'+id+'">'+icon('nodes',18)+'Xem trên bản đồ</a>'+(sim?'<a class="outline" href="#simulators/'+sim+'">'+icon('sliders',18)+'Thử mô phỏng</a>':'')+'</div>'+
  (edges.length?'<section class="explain"><h3>Chỉ số này liên kết ra sao?</h3><div class="relationList">'+edges.map(e=>connection(e,id)).join('')+'</div></section>':'')+
  '<section class="explain"><h3>Đọc tiếp</h3><div class="chips">'+m.next.map(k=>chip(k)).join('')+'</div></section><section class="explain"><h3>Nguồn đối chiếu</h3>'+metricSources(m)+'</section></div>';
- if(!sheet.open)sheet.showModal();
+ if(!sheet.open)showPanel(sheet);
  sheet.scrollTop=0;$('.meta button',sheet).focus({preventScroll:true});
 }
 function searchResults(q){
- const result=Object.values(metrics).filter(m=>inSearch(m,q));
+ const result=bestFirst(Object.values(metrics).filter(m=>inSearch(m,q)),q,keyText);
  return (q?'':'<h4>Gợi ý tra cứu</h4>')+(result.length?(q?result:['ppop','car','pb','roe','npl','casa','stock'].map(k=>metrics[k])).map(m=>'<button class="result" data-open="'+m.id+'">'+badge(m)+'<span><b>'+m.name+'</b><small>'+m.en+' · Phần '+m.part+'</small></span><b>'+m.abbr+'</b></button>').join(''):'<p class="empty">Không có kết quả. Thử NIM, P/B hoặc “dự phòng”.</p>');
 }
 function openFind(){
  if(sheet.open||lookup.open)return;
  lookup.innerHTML='<div class="findRow">'+icon('search',22)+'<label class="sr" id="lookupTitle" for="findInput">Tìm chỉ số</label><input id="findInput" type="search" placeholder="Tên tiếng Việt, tiếng Anh hoặc viết tắt" autocomplete="off">'+iconBtn('close','close','Đóng')+'</div><div id="matches"></div>';
  $('#findInput').value=lastFind;$('#matches').innerHTML=searchResults(lastFind);
- lookup.showModal();$('#findInput').select();
+ showPanel(lookup);$('#findInput').select();
 }
 function nodeHTML(k,r,c){
  const m=atYear(metrics[k]), single=m.values.length===1;
@@ -5661,7 +5684,7 @@ function goTo(path,replace=false){
  if(clean==='main'){main.focus();return}
  if(clean==='top'){window.scrollTo({top:0,behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?'auto':'smooth'});$('#mast .clubBrand').focus({preventScroll:true});return}
  if(!deployments&&currentPath!==clean){
-  try{history[replace?'replaceState':'pushState'](null,'','#'+clean)}catch{}
+  try{history[replace||history.state?.panel?'replaceState':'pushState'](null,'','#'+clean)}catch{}
  }
  currentPath=clean;
  route();
@@ -6023,7 +6046,7 @@ function flagIcon(lang){
 function languageControl(){
  const names={vi:'Tiếng Việt',en:'English',ko:'한국어'},label="언어";
  return `<div class="languagePicker">
- <button type="button" id="languageButton" aria-expanded="false" aria-controls="languagesList" aria-label="${label} · ${names[activeLanguage]}">
+ <button type="button" id="languageButton" aria-expanded="false" aria-controls="languagesList" aria-label="${label} · ${names[activeLanguage]} (${activeLanguage.toUpperCase()})">
  ${flagIcon(activeLanguage)}<span>${activeLanguage.toUpperCase()}</span>${icon('down',17)}</button>
  <div id="languagesList" role="group" aria-label="${label}" hidden>
  ${Object.entries(names).map(([k,name])=>`<button type="button" lang="${k}" data-lang="${k}" aria-pressed="${k===activeLanguage}">${flagIcon(k)}<span>${name}</span><svg class="selectedLanguage" viewBox="0 0 18 18" width="17" height="17" aria-hidden="true"><path d="m3 9 4 4 8-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`).join('')}
@@ -6207,6 +6230,7 @@ function recompute(node,reset=false){
  out.textContent=x==null?(incomplete?"모든 값을 숫자로 입력하십시오.":"입력값을 확인하십시오. 분모는 양수여야 합니다."):
   methodResult(m,x)+' · '+(match?"표의 자릿수 기준으로 일치":"표 기재 값: "+methodResult(m,num(m.values[spec.i])));
 }
+listen(sheet,'close',()=>{if(!sheet.open&&/^metrics\/./.test(currentPath)&&location.hash==='#'+currentPath)recordPath('metrics')});
 listen(sheet,'input',e=>{const node=e.target.closest('[data-calc]');if(node)recompute(node)});
 listen(sheet,'click',e=>{const restore=e.target.closest('[data-restore]');if(restore)recompute(restore.closest('[data-calc]'),true)});
 function checkWork(m,q,n){
@@ -6375,7 +6399,7 @@ function pastInspector(m){
 function openAnnual(k){
  const m=atYear(metrics[k]);
  sheet.innerHTML=`<div class="sheetBody">${dialogHistory.length>1?'<button class="backLink" data-act="backDetail">← '+labelOf(dialogHistory.at(-2))+'</button>':''}${metricHead(m,true)}${pastExplanation(m)}${extra.whyBlock(k)}<div class="detailLinks"><a class="primary" href="#map/${m.part}/${k}">${icon('nodes',18)}${"지도에서 보기"}</a></div></div>`;
- if(!sheet.open)sheet.showModal();
+ if(!sheet.open)showPanel(sheet);
 }
 
 const yChoice=(key,label)=>`<button type="button" data-trend="${key}" aria-pressed="${trend===key}">${label}</button>`;
@@ -6651,18 +6675,18 @@ function openMetric(id,how="new"){
  '<div class="detailLinks"><a class="primary" href="#map/'+m.part+'/'+id+'">'+icon('nodes',18)+"지도에서 보기</a>"+(sim?'<a class="outline" href="#simulators/'+sim+'">'+icon('sliders',18)+"시나리오 실행</a>":'')+'</div>'+
  (edges.length?"<section class=\"explain\"><h3>다른 지표와의 관계</h3><div class=\"relationList\">"+edges.map(e=>connection(e,id)).join('')+'</div></section>':'')+
  "<section class=\"explain\"><h3>함께 볼 지표</h3><div class=\"chips\">"+m.next.map(k=>chip(k)).join('')+"</div></section><section class=\"explain\"><h3>출처</h3>"+metricSources(m)+'</section></div>';
- if(!sheet.open)sheet.showModal();
+ if(!sheet.open)showPanel(sheet);
  sheet.scrollTop=0;$('.meta button',sheet).focus({preventScroll:true});
 }
 function searchResults(q){
- const result=Object.values(metrics).filter(m=>inSearch(m,q));
+ const result=bestFirst(Object.values(metrics).filter(m=>inSearch(m,q)),q,keyText);
  return (q?'':"<h4>추천 지표</h4>")+(result.length?(q?result:['ppop','car','pb','roe','npl','casa','stock'].map(k=>metrics[k])).map(m=>'<button class="result" data-open="'+m.id+'">'+badge(m)+'<span><b>'+m.name+'</b><small>'+m.en+" · 섹션 "+m.part+'</small></span><b>'+m.abbr+'</b></button>').join(''):"<p class=\"empty\">검색 결과가 없습니다. NIM, P/B 또는 “충당금”으로 검색해 보십시오.</p>");
 }
 function openFind(){
  if(sheet.open||lookup.open)return;
  lookup.innerHTML='<div class="findRow">'+icon('search',22)+"<label class=\"sr\" id=\"lookupTitle\" for=\"findInput\">지표 검색</label><input id=\"findInput\" type=\"search\" placeholder=\"지표명 또는 약어로 검색\" autocomplete=\"off\">"+iconBtn('close','close',"닫기")+'</div><div id="matches"></div>';
  $('#findInput').value=lastFind;$('#matches').innerHTML=searchResults(lastFind);
- lookup.showModal();$('#findInput').select();
+ showPanel(lookup);$('#findInput').select();
 }
 function nodeHTML(k,r,c){
  const m=atYear(metrics[k]), single=m.values.length===1;
@@ -6916,7 +6940,7 @@ function goTo(path,replace=false){
  if(clean==='main'){main.focus();return}
  if(clean==='top'){window.scrollTo({top:0,behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?'auto':'smooth'});$('#mast .clubBrand').focus({preventScroll:true});return}
  if(!deployments&&currentPath!==clean){
-  try{history[replace?'replaceState':'pushState'](null,'','#'+clean)}catch{}
+  try{history[replace||history.state?.panel?'replaceState':'pushState'](null,'','#'+clean)}catch{}
  }
  currentPath=clean;
  route();

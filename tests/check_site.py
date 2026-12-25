@@ -220,6 +220,80 @@ with sync_playwright() as pw:
                 if n > w + 1: c.check(False, f'{r}: rộng {n}px'); shot(g, f"tran-ko-{w}-{r.replace('/', '-')}")
         g.context.close()
 
+    # ---------- Lỗi từng gặp ngày 25/12/2026 ----------
+    CHART_TEXT = """()=>{const out=[],seen=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
+      for(const s of document.querySelectorAll('#main svg')){const b=s.getBoundingClientRect(),cut=getComputedStyle(s).overflow!=='visible';
+        const T=[...s.querySelectorAll('text')].filter(t=>t.textContent.trim()&&seen(t)).map(t=>[t.textContent.trim(),t.getBoundingClientRect()]);
+        T.forEach(([x,r],i)=>{if(cut&&(r.left<b.left-1.5||r.right>b.right+1.5))out.push('bị cắt: '+x);
+          for(const [y,q] of T.slice(i+1)){const w=Math.min(r.right,q.right)-Math.max(r.left,q.left),h=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);if(w>2&&h>4)out.push('chồng lên nhau: '+x+' và '+y)}})}
+      for(const e of document.querySelectorAll('.stack i'))if(e.textContent&&e.scrollWidth>e.clientWidth+1)out.push('số trên thanh bị cắt: '+e.textContent);
+      return [...new Set(out)]}"""
+    for w in (320, 390, 768):
+        with Case('Màn hình', f'Chữ trên biểu đồ không bị cắt hay chồng nhau, rộng {w}px') as c:
+            for lang in ('vi', 'en', 'ko'):
+                g = open_page(lang, w)
+                for r in ('compare', 'years', 'loans', 'conclusion'):
+                    go(g, r, 200)
+                    for x in g.evaluate(CHART_TEXT): c.check(False, f'{lang}, {r}: {x}')
+                g.context.close()
+    with Case('Màn hình', 'Số trên thanh màu đủ tương phản để đọc') as c:
+        g = open_page()
+        for r in ('loans', 'compare'):
+            go(g, r, 200)
+            low = g.evaluate("""()=>{const L=c=>{const v=c.match(/[\\d.]+/g).slice(0,3).map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+              return [...new Set([...document.querySelectorAll('.stack i')].filter(e=>e.textContent).map(e=>{const s=getComputedStyle(e),a=L(s.color),b=L(s.backgroundColor);return [s.backgroundColor,(Math.max(a,b)+.05)/(Math.min(a,b)+.05)]}).filter(x=>x[1]<4.5).map(x=>x[0]+' '+x[1].toFixed(2)))]}""")
+            for x in low: c.check(False, f'{r}: {x}, cần ít nhất 4.5')
+        g.context.close()
+    with Case('Màn hình', 'Chạm vào biểu đồ trên điện thoại thì hiện số') as c:
+        g = open_page('vi', 390, 844, has_touch=True); go(g, 'compare', 400)
+        for box in ('#labTrend', '#labQuarter'):
+            g.evaluate("s=>document.querySelector(s).scrollIntoView({block:'center'})", box); g.wait_for_timeout(250)
+            b = g.evaluate("s=>{const r=document.querySelector(s+' svg').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}", box)
+            g.touchscreen.tap(*b); g.wait_for_timeout(200)
+            c.check(re.search(r'\d', g.evaluate("s=>{const t=document.querySelector(s+' .labTip');return t&&!t.hidden?t.innerText:''}", box)), f'{box}: chạm vào không thấy số')
+        g.context.close()
+    with Case('Thao tác', 'Tìm bằng tên hoặc chữ viết tắt thì đúng chỉ số đó đứng đầu') as c:
+        for lang, book in zip(('en', 'vi', 'ko'), cards):
+            g = open_page(lang); go(g, 'home'); g.keyboard.press('/'); g.wait_for_timeout(100)
+            for k, m in book.items():
+                for field in ('abbr', 'short', 'name'):
+                    g.fill('#findInput', m[field]); first = g.evaluate("document.querySelector('#matches [data-open]')?.dataset.open")
+                    c.check(first == k, f'{lang}: tìm "{m[field]}" ra {first}, đúng phải là {k}')
+            g.context.close()
+    PANEL = "[!!document.querySelector('dialog[open]'),location.hash]"
+    with Case('Thao tác', 'Nút quay lại đóng bảng đang mở và giữ nguyên trang') as c:
+        g = open_page('vi', 390, 844); go(g, 'home'); go(g, 'metrics')
+        g.locator('#main [data-open]').nth(5).click(); g.wait_for_timeout(200); g.go_back(); g.wait_for_timeout(250)
+        c.check(g.evaluate(PANEL) == [False, '#metrics'], f'Bảng chi tiết: {g.evaluate(PANEL)}')
+        go(g, 'news/' + ids[0], 200); g.click('.nZoom'); g.wait_for_timeout(200); g.go_back(); g.wait_for_timeout(250)
+        c.check(g.evaluate(PANEL) == [False, '#news/' + ids[0]], f'Ảnh phóng to: {g.evaluate(PANEL)}')
+        g.context.close()
+    with Case('Thao tác', 'Đóng bảng bằng nút Đóng rồi quay lại thì về đúng trang trước, không thừa bước') as c:
+        g = open_page('vi'); go(g, 'home'); go(g, 'metrics')
+        g.locator('#main [data-open]').nth(5).click(); g.wait_for_timeout(200); g.click('#sheet [data-act=close]'); g.wait_for_timeout(250)
+        c.check(g.evaluate(PANEL) == [False, '#metrics'], f'Sau khi đóng: {g.evaluate(PANEL)}')
+        g.go_back(); g.wait_for_timeout(250); c.check(g.evaluate('location.hash') == '#home', f"Quay lại ra {g.evaluate('location.hash')}")
+        go(g, 'metrics'); g.locator('#main [data-open]').nth(5).click(); g.wait_for_timeout(200); g.click('#sheet a[href^="#map/"]'); g.wait_for_timeout(300)
+        c.check(g.evaluate('location.hash').startswith('#map/'), 'Link trong bảng không mở bản đồ'); g.go_back(); g.wait_for_timeout(300)
+        c.check(g.evaluate(PANEL) == [False, '#metrics'], f'Từ bản đồ quay lại: {g.evaluate(PANEL)}')
+        g.go_back(); g.wait_for_timeout(250); c.check(g.evaluate('location.hash') == '#home', 'Bị thừa một bước quay lại')
+        g.context.close()
+    with Case('Thao tác', 'Đổi ngôn ngữ khi đang mở bảng, nút quay lại vẫn đóng bảng') as c:
+        g = open_page('vi'); go(g, 'home'); go(g, 'metrics'); g.locator('#main [data-open]').nth(5).click(); g.wait_for_timeout(200); choose(g, 'ko')
+        c.check(g.evaluate(PANEL) == [True, '#metrics'], f'Sau khi đổi: {g.evaluate(PANEL)}'); g.go_back(); g.wait_for_timeout(250)
+        c.check(g.evaluate(PANEL) == [False, '#metrics'], f'Quay lại: {g.evaluate(PANEL)}'); g.context.close()
+    with Case('Thao tác', 'Đóng bảng mở từ link thì địa chỉ không còn trỏ vào bảng') as c:
+        g = open_page('vi'); go(g, 'metrics/roe', 250); g.click('#sheet [data-act=close]'); g.wait_for_timeout(250)
+        c.check(g.evaluate(PANEL) == [False, '#metrics'], f'{g.evaluate(PANEL)}'); go(g, 'metrics/roe', 250)
+        c.check(g.evaluate(PANEL)[0], 'Mở lại đúng link đó thì không ra bảng'); g.context.close()
+    with Case('Thao tác', 'Link trong câu có gạch chân, bảng cuộn ngang dùng được bằng bàn phím') as c:
+        g = open_page('vi', 390, 844); go(g, 'news', 200)
+        c.check(g.evaluate("getComputedStyle(document.querySelector('.nNote a')).textDecorationLine") == 'underline', 'Link ở cuối trang Tin tức trông như chữ thường')
+        for r in ('loans', 'years', 'metrics', 'conclusion'):
+            go(g, r, 200); n = g.evaluate("[...document.querySelectorAll('#main *')].filter(e=>/auto|scroll/.test(getComputedStyle(e).overflowX)&&e.scrollWidth>e.clientWidth+1&&e.tabIndex<0&&!e.querySelector('a,button,input,select,summary,[tabindex]')).length")
+            c.check(n == 0, f'{r}: {n} bảng cuộn ngang không chọn được bằng bàn phím')
+        g.context.close()
+
     # ---------- Thao tác ----------
     g = open_page('vi', motion='no-preference')
     with Case('Thao tác', 'Đổi ngôn ngữ giữ nguyên trang đang xem') as c:
