@@ -223,9 +223,12 @@ with sync_playwright() as pw:
     # ---------- Lỗi từng gặp ngày 25/12/2026 ----------
     CHART_TEXT = """()=>{const out=[],seen=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
       for(const s of document.querySelectorAll('#main svg')){const b=s.getBoundingClientRect(),cut=getComputedStyle(s).overflow!=='visible';
-        const T=[...s.querySelectorAll('text')].filter(t=>t.textContent.trim()&&seen(t)).map(t=>[t.textContent.trim(),t.getBoundingClientRect()]);
+        const T=[...s.querySelectorAll('text')].filter(t=>t.textContent.trim()&&seen(t)).map(t=>{
+          // Fonts reserve different empty space above and below the letters, so measure the letters: 0.8 of the font size around the middle of each line.
+          const r=t.getBoundingClientRect(),n=t.querySelectorAll('tspan').length||1,k=t.getScreenCTM().a,cut=Math.max(0,(r.height/n-parseFloat(getComputedStyle(t).fontSize)*k*.8)/2);
+          return [t.textContent.trim(),{left:r.left,right:r.right,top:r.top+cut,bottom:r.bottom-cut}]});
         T.forEach(([x,r],i)=>{if(cut&&(r.left<b.left-1.5||r.right>b.right+1.5))out.push('bị cắt: '+x);
-          for(const [y,q] of T.slice(i+1)){const w=Math.min(r.right,q.right)-Math.max(r.left,q.left),h=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);if(w>2&&h>4)out.push('chồng lên nhau: '+x+' và '+y)}})}
+          for(const [y,q] of T.slice(i+1)){const w=Math.min(r.right,q.right)-Math.max(r.left,q.left),h=Math.min(r.bottom,q.bottom)-Math.max(r.top,q.top);if(w>2&&h>1)out.push('chồng lên nhau: '+x+' và '+y)}})}
       for(const e of document.querySelectorAll('.stack i'))if(e.textContent&&e.scrollWidth>e.clientWidth+1)out.push('số trên thanh bị cắt: '+e.textContent);
       return [...new Set(out)]}"""
     for w in (320, 390, 768):
