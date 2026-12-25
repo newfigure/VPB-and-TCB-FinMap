@@ -115,6 +115,8 @@ with sync_playwright() as pw:
 
     def text_ok(c, g, where):
         t = g.inner_text('body'); m = BAD.search(t)
+        if g.evaluate("document.documentElement.lang") == 'ko':
+            left = re.search(r'\{[vt|#]|VND (?:billion|trillion)|\btỷ đồng\b|\d\d/\d\d/\d{4}|\b(?:the|and|with) \w+', t); c.check(not left, f"{where}: còn chữ chưa dịch \"{t[max(0, left.start() - 30):left.end() + 20] if left else ''}\"".replace('\n', ' '))
         c.check(not m, f"{where}: có chữ lỗi \"{t[max(0, m.start() - 30):m.end() + 15] if m else ''}\"".replace('\n', ' '))
 
     def shot(g, name):
@@ -122,7 +124,7 @@ with sync_playwright() as pw:
 
     g = open_page()
     D = g.evaluate("""()=>({ledger,board,sectorBook,photos:Object.keys(newsPhotos),links:Object.keys(newsLinks),
-      en:newsItems((e,v)=>e),vi:newsItems((e,v)=>v)})""")
+      en:newsItems((e,v)=>e),vi:newsItems((e,v)=>v),ko:newsItems((e,v,k)=>k)})""")
     ids = [n['id'] for n in D['en']]
     cards = [json.JSONDecoder().raw_decode(SRC[m.end():])[0] for m in re.finditer(r'const metrics=(?=\{"macro")', SRC)]
     routes = ['home', 'metrics', *[f'map/{i}' for i in range(1, 6)], *[f'guide/{i}' for i in range(1, 6)], 'years', 'loans', 'compare', 'simulators', 'news', 'conclusion', 'sources']
@@ -156,13 +158,14 @@ with sync_playwright() as pw:
         for i, b in enumerate(('VPB', 'TCB')):
             c.check(abs(B['price'][i] * B['shares'][i] / 1000 - B['cap'][i]) < 1, f'{b}: vốn hóa khác giá × số cổ phiếu')
             for key, base in (('pb', 'equity'), ('pe', 'profit')):
-                for m, read in zip(cards, (en, vn)): c.check(abs(read(m[key]['values'][i]) - B['cap'][i] / B[base][i]) < .006, f"{b} {key.upper()}: thẻ ghi {m[key]['values'][i]}, bảng giá tính ra {B['cap'][i] / B[base][i]:.2f}")
+                for m, read in zip(cards, (en, vn, en)): c.check(abs(read(m[key]['values'][i]) - B['cap'][i] / B[base][i]) < .006, f"{b} {key.upper()}: thẻ ghi {m[key]['values'][i]}, bảng giá tính ra {B['cap'][i] / B[base][i]:.2f}")
         d = datetime.datetime.strptime(B['date'], '%d/%m/%Y').date()
         c.check(d <= datetime.date.today() + datetime.timedelta(days=1), f"Ngày giá {B['date']} nằm trong tương lai")
         c.check(d.weekday() < 5, f"Ngày giá {B['date']} là cuối tuần, không có phiên giao dịch")
-        for m in cards: c.check(all(re.search(r'\d{1,2}/\d{1,2}/\d{4}|\d{1,2} \w{3} \d{4}', m[k]['period']) for k in ('pb', 'pe')), 'Thẻ P/B hoặc P/E thiếu ngày')
-    with Case('Số liệu', 'Bản tiếng Anh và tiếng Việt ghi cùng con số') as c:
-        c.check(len(cards) == 2 and list(cards[0]) and set(cards[0]) == set(cards[1]), 'Hai ngôn ngữ có số thẻ khác nhau')
+        for m in cards: c.check(all(re.search(r'\d{1,2}/\d{1,2}/\d{4}|\d{1,2} \w{3} \d{4}|\d{4}년 \d{1,2}월 \d{1,2}일', m[k]['period']) for k in ('pb', 'pe')), 'Thẻ P/B hoặc P/E thiếu ngày')
+    with Case('Số liệu', 'Bản tiếng Anh, tiếng Việt và tiếng Hàn ghi cùng con số') as c:
+        c.check(len(cards) == 3 and list(cards[0]) and set(cards[0]) == set(cards[1]) == set(cards[2]), 'Ba ngôn ngữ có số thẻ khác nhau')
+        for k in cards[0]: c.check(cards[0][k]['values'] == cards[-1].get(k, {}).get('values'), f'{k}: tiếng Hàn ghi khác tiếng Anh')
         for k in cards[0]:
             for a, b in zip(cards[0][k]['values'], cards[1].get(k, {}).get('values', [])):
                 try: same = a is None and b is None or abs(en(a) - vn(b)) < 1e-9
@@ -173,10 +176,10 @@ with sync_playwright() as pw:
     with Case('Tin tức', f'{len(ids)} tin có đủ ngày, ảnh, nội dung và nguồn') as c:
         c.check(len(set(ids)) == len(ids), 'Có hai tin trùng mã'); imgs = [n['img'] for n in D['en']]
         c.check(len(set(imgs)) == len(imgs), 'Có hai tin dùng chung một ảnh')
-        for e, v in zip(D['en'], D['vi']):
+        for e, v, h in zip(D['en'], D['vi'], D['ko']):
             c.check(e['img'] in D['photos'], f"{e['id']}: thiếu ảnh"); c.check(datetime.date.fromisoformat(e['date']) <= datetime.date.today() + datetime.timedelta(days=1), f"{e['id']}: ngày trong tương lai")
-            for n, l in ((e, 'tiếng Anh'), (v, 'tiếng Việt')): c.check(n['title'] and n['lead'] and n['body'], f"{n['id']}: thiếu nội dung {l}")
-            c.check(e['title'] != v['title'], f"{e['id']}: tiêu đề chưa dịch")
+            for n, l in ((e, 'tiếng Anh'), (v, 'tiếng Việt'), (h, 'tiếng Hàn')): c.check(n['title'] and n['lead'] and n['body'], f"{n['id']}: thiếu nội dung {l}")
+            c.check(e['title'] != v['title'], f"{e['id']}: tiêu đề chưa dịch"); c.check(re.search('[가-힣]', h['title'] or ''), f"{e['id']}: chưa có tiếng Hàn")
             keys = [k for part in e['body'] for k in (part[2] if len(part) > 2 and part[2] else [])]
             c.check(keys, f"{e['id']}: không có nguồn")
     with Case('Tin tức', 'Mọi ảnh đều mở được') as c:
@@ -184,7 +187,7 @@ with sync_playwright() as pw:
         c.check(not broken, 'Ảnh hỏng: ' + ', '.join(broken))
 
     # ---------- Hiển thị ----------
-    for lang, label in (('vi', 'tiếng Việt'), ('en', 'tiếng Anh')):
+    for lang, label in (('vi', 'tiếng Việt'), ('en', 'tiếng Anh'), ('ko', 'tiếng Hàn')):
         g = open_page(lang)
         with Case('Hiển thị', f'Mọi trang và mọi kỳ số liệu, {label}') as c:
             for r in routes:
@@ -209,11 +212,19 @@ with sync_playwright() as pw:
                 if n > w + 1: c.check(False, f'{r}: rộng {n}px'); shot(g, f"tran-{w}-{r.replace('/', '-')}")
         g.context.close()
 
+    for w in (320, 390, 1024):
+        g = open_page('ko', w)
+        with Case('Màn hình', f'Tiếng Hàn, rộng {w}px không bị tràn ngang') as c:
+            for r in routes + ['news/' + ids[0], 'metrics/roe']:
+                go(g, r, 70); n = g.evaluate('document.documentElement.scrollWidth')
+                if n > w + 1: c.check(False, f'{r}: rộng {n}px'); shot(g, f"tran-ko-{w}-{r.replace('/', '-')}")
+        g.context.close()
+
     # ---------- Thao tác ----------
     g = open_page('vi', motion='no-preference')
     with Case('Thao tác', 'Đổi ngôn ngữ giữ nguyên trang đang xem') as c:
         go(g, 'compare'); choose(g, 'en'); c.check(g.evaluate('location.hash') == '#compare', 'Bị chuyển sang trang khác'); c.check(g.evaluate('document.documentElement.lang') == 'en', 'Không đổi sang tiếng Anh')
-        for l in ('vi', 'en') * 5: g.evaluate("l=>document.querySelector(`[data-lang=${l}]`).click()", l)
+        for l in ('vi', 'ko', 'en') * 4: g.evaluate("l=>document.querySelector(`[data-lang=${l}]`).click()", l)
         choose(g, 'vi'); text_ok(c, g, 'sau khi đổi ngôn ngữ liên tục')
     with Case('Thao tác', 'Bấm đổi năm liên tục, số vẫn dừng đúng') as c:
         go(g, 'home', 1800); read = lambda: g.evaluate("[...document.querySelectorAll('.snapAmounts')].map(e=>{const k=e.cloneNode(true);k.querySelectorAll('.fxGlyph').forEach(x=>x.remove());return k.textContent.trim()})")
