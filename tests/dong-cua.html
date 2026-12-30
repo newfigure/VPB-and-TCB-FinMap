@@ -2,25 +2,38 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="finmap-dong-cua" content="1">
-<title>FinMap: website tạm đóng</title>
+<meta name="theme-color" content="#043c34">
+<title>FinMap | Website đang tạm đóng</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMzYgMzYiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHBhdGggZD0iTTIgNiAxMiAydjI0TDIgMzF6IiBmaWxsPSIjMDA2ZjYwIi8+PHBhdGggZD0ibTEyIDIgMTEgNnYyNWwtMTEtN3oiIGZpbGw9IiMxOWI3OGUiLz48cGF0aCBkPSJtMjMgOCAxMS01djI0bC0xMSA2eiIgZmlsbD0iIzAwNTY0ZiIvPjxwYXRoIGQ9Im0yIDI0IDktOSA3IDVMMzQgNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyLjc1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+Cg==">
 <style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f7f6;color:#112e33;font:1.0625rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Malgun Gothic",sans-serif}
-main{box-sizing:border-box;width:min(100%,34rem);padding:2rem 1.5rem}
-h1{margin:0 0 1.5rem;font-size:1.75rem;line-height:1.25}
-p{margin:0;padding:1rem 0;border-top:1px solid #c4d1cf}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;min-height:100dvh;display:grid;align-items:center;background:#043c34;background:linear-gradient(98deg,#0000 0 76%,#064d3e 76.1%),linear-gradient(160deg,#03302b,#075a49);color:#fff;font:1.125rem/1.6 Inter,"Segoe UI",Arial,"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+main{width:min(100%,74rem);margin:auto;padding:3rem clamp(1.5rem,6vw,5rem)}
+.brand{display:flex;align-items:center;gap:clamp(1rem,2.4vw,1.75rem)}
+.brand img{display:block;width:clamp(7.5rem,17vw,12.5rem);height:auto}
+.name{border-left:1px solid #ffffff66;padding:.35em 0 .35em clamp(1rem,2.4vw,1.75rem);font-size:clamp(2.4rem,6vw,4.25rem);font-weight:700;line-height:1.1;letter-spacing:-.02em}
+h1{margin-top:clamp(2.5rem,8vh,4.5rem);font:400 clamp(2.1rem,5.4vw,4rem)/1.18 Georgia,"Times New Roman",serif;letter-spacing:-.015em}
+h1+p{margin-top:1rem;font-size:clamp(1.125rem,1.8vw,1.375rem)}
+.other p{text-wrap:balance}
+.other{display:grid;grid-template-columns:repeat(2,minmax(0,26rem));gap:1.5rem 4rem;margin-top:clamp(2rem,6vh,3.5rem);color:#d3ebe3}
+.other b{display:block;color:#fff}
 [lang=ko]{word-break:keep-all}
-@media (prefers-color-scheme:dark){body{background:#0f2226;color:#e8f0ee}p{border-color:#36504f}}
+@media(max-width:44rem){body{background:linear-gradient(160deg,#03302b,#075a49)}.other{grid-template-columns:1fr}}
+@media(max-width:22rem){.brand img{width:6rem}}
 </style>
 </head>
 <body>
 <main>
-<h1>FinMap</h1>
-<p>Website đang tạm đóng để kiểm tra. Mời bạn quay lại sau.</p>
-<p lang="en">This website is temporarily closed for checks. Please come back later.</p>
-<p lang="ko">점검을 위해 웹사이트 운영을 일시 중단하였습니다. 나중에 다시 방문해 주시기 바랍니다.</p>
+<div class="brand"><div class="name">FinMap</div></div>
+<h1>Website đang tạm đóng</h1>
+<p>Trang đang được kiểm tra. Mời bạn quay lại sau.</p>
+<div class="other">
+<p lang="en"><b>This website is temporarily closed</b>The site is being checked. Please come back later.</p>
+<p lang="ko"><b>웹사이트 운영을 일시 중단하였습니다</b>현재 점검 중입니다. 나중에 다시 방문해 주시기 바랍니다.</p>
+</div>
 </main>
 </body>
 </html>

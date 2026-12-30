@@ -117,6 +117,7 @@ jobs:
         run: |
           mkdir _site
           cp index.html _site/
+          cp -r photos _site/
           # File xác minh của Google và file tên miền, nếu có
           for f in google*.html CNAME robots.txt sitemap.xml; do
             if [ -f "$f" ]; then cp "$f" _site/; fi
