@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wVBsnRHm8OSkmSr6p0OC0q1TL3YmC4iHgQ50M7EaekY=' 'sha256-554cw/2MfdBqxSS//Ukja8E4rxNHTw1pKJiHqslteVg=' 'sha256-139ZxtJWRh9A6u+J0Aebf8bPoMcah0VNU1gvG/bVGHI='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wVBsnRHm8OSkmSr6p0OC0q1TL3YmC4iHgQ50M7EaekY=' 'sha256-554cw/2MfdBqxSS//Ukja8E4rxNHTw1pKJiHqslteVg=' 'sha256-mCWMmJsfLjAjUI8Qaa62ZbDhzbvPHOiH9F7tvCGIlnM='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(window.top!==window.self){const u="https://newfigure.github.io/VPB-and-TCB-FinMap/"||location.href;window.stop();document.documentElement.innerHTML='<body style="font:18px sans-serif;padding:32px"><a target="_top"></a></body>';const k=document.querySelector('a');k.href=u;k.textContent='Mở FinMap tại trang gốc / Open FinMap on its own site'}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#043c34">
 <meta name="description" content="Số liệu kinh tế vĩ mô của Việt Nam, Mỹ, Trung Quốc, Nhật Bản, Liên minh Châu Âu và Anh, cùng phần so sánh VPBank và Techcombank, từ năm 2023 đến 9 tháng năm 2026. Economic figures for Vietnam, the United States, China, Japan, the European Union and the United Kingdom, and a comparison of VPBank and Techcombank. Research by an RMIT student.">
-<title>FinMap</title>
+<title>FinMap: kinh tế vĩ mô và ngân hàng Việt Nam</title>
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FinMap">
@@ -1969,7 +1969,7 @@ html[lang=ko] .wFrame h1 .wWord{font-size:min(calc(84cqw/(var(--n) + .3)),36cqh)
 .oEnter .wIntro .wActs a{animation:oIn .6s cubic-bezier(.16,.8,.24,1) 1.1s backwards}.oEnter .wIntro .wActs a+a{animation-delay:1.24s}
 .oEnter header :is(a,button){animation:oDown .5s cubic-bezier(.16,.8,.24,1) .35s backwards}.oEnter #navigation a:nth-child(2){animation-delay:.45s}.oEnter #navigation a:nth-child(3){animation-delay:.55s}
 @keyframes oBeam{from{opacity:0;transform:rotate(62deg) scaleX(.25)}}@keyframes oSky{from{opacity:.12;scale:1.07}}@keyframes oIn{from{transform:translateY(34px);opacity:0}}@keyframes oDown{from{translate:0 -12px;opacity:0}}
-@media print{#opening{display:none}}
+@media print{#opening{display:none}}@media(max-width:340px){.yDual{flex-wrap:wrap}}
 /* header */
 .wHome{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border-radius:9px;color:#fff;text-decoration:none;font-weight:600;font-size:.96rem;flex:none}
 .wHome:hover{background:#ffffff1f;color:#fff}
@@ -3840,7 +3840,7 @@ const newsItems=t=>[
  change:[[t('Status','Tình trạng',"상장 여부"),t('Not listed','Chưa niêm yết',"비상장"),t('Listed on HOSE, code VPX','Niêm yết trên HOSE, mã VPX',"HOSE 상장, 종목코드 VPX")],[t('Share price','Giá cổ phiếu',"주가"),t('VND 33,900 (offer)','33.900 đồng (giá chào bán)',"33,900동 (공모가)"),t('VND 30,800 (first close)','30.800 đồng (đóng cửa phiên đầu)',"30,800동 (첫 거래일 종가)")]],
  body:[[t('The offering','Đợt chào bán',"공모 내용"),[t('More than 375 million shares were sold at VND 33,900 each.','Hơn 375 triệu cổ phiếu được bán với giá 33.900 đồng/cổ phiếu.',"3억 7,500만 주 이상을 주당 33,900동에 매각하였습니다."),t('At that price, the company was valued at about VND 63,600 billion.','Theo giá này, công ty được định giá khoảng 63.600 tỷ đồng.',"공모가 기준 기업가치는 약 63조 6,000억 동입니다."),t('Charter capital after the offering was almost VND 18,800 billion.','Vốn điều lệ sau đợt chào bán gần 18.800 tỷ đồng.',"공모 후 정관자본금은 약 18조 8,000억 동입니다.")],['vpxIpo','vpx']],
   [t('First trading day','Phiên giao dịch đầu tiên',"첫 거래일"),[t('The share closed at VND 30,800, down 9.14% from the offer price.','Cổ phiếu đóng cửa ở 30.800 đồng, giảm 9,14% so với giá chào bán.',"종가는 공모가보다 9.14% 낮은 30,800동입니다.")],['vpx']]]},
-{id:'deposit-insurance-law',date:'2025-12-10',eff:'2026-05-01',doc:t('Law 111/2025/QH15','Luật 111/2025/QH15',"법률 111/2025/QH15"),bank:'b',scope:'d',img:'qh2',alt:spareAlts(t).qh2,
+{id:'deposit-insurance-law',date:'2025-12-10',eff:'2026-05-01',doc:t('Law 111/2025/QH15','Luật 111/2025/QH15',"법률 111/2025/QH15"),bank:'b',scope:'d',img:'sbv2',alt:spareAlts(t).sbv2,
  title:t('New Deposit Insurance Law: depositors can be paid before a bank’s bankruptcy is settled','Luật Bảo hiểm tiền gửi mới: người gửi tiền được chi trả sớm hơn, không phải chờ xong thủ tục phá sản',"새 예금보험법: 은행 파산 절차 종결 전에도 보험금 지급 가능"),
  lead:t('The 2025 law replaces the 2012 law. It adds two new moments when insurance must be paid and lets the State Bank set the payout limit.','Luật 2025 thay Luật 2012, bổ sung hai thời điểm phải trả bảo hiểm và giao Ngân hàng Nhà nước quyết định hạn mức chi trả.',"2025년 법률은 2012년 법률을 대체합니다. 보험금 지급 사유 두 가지를 추가하고, 지급 한도를 중앙은행이 정하도록 하였습니다."),
  change:[[t('When insurance is paid','Thời điểm chi trả',"보험금 지급 시점"),t('After the bankruptcy plan','Sau khi có phương án phá sản',"파산 방안 승인 후"),t('Two earlier cases added','Thêm hai trường hợp sớm hơn',"조기 지급 사유 2종 추가")],[t('Who sets the payout limit','Ai quyết định hạn mức',"지급 한도 결정권자"),t('Prime Minister','Thủ tướng Chính phủ',"총리"),t('Governor of the State Bank','Thống đốc Ngân hàng Nhà nước',"중앙은행 총재")],[t('Certificate for each bank','Chứng nhận tham gia',"은행별 가입 증서"),t('Bank files a separate request','Ngân hàng phải nộp hồ sơ riêng',"은행이 별도로 신청"),t('Issued automatically after licensing','Tự động cấp sau khi có giấy phép',"인가 후 자동 발급")]],
@@ -4382,7 +4382,7 @@ function worldOpening(main){
  const show=()=>{if(shown)return;shown=true;root.classList.replace('oHold','oEnter');const lead=document.querySelector('.wIntro .wLead');if(lead)worldRise(lead,2);setTimeout(()=>root.classList.remove('oEnter'),2500)};
  const end=()=>{show();if(!box.isConnected)return;box.remove();removeEventListener('keydown',end)};
  root.classList.add('oHold');document.body.append(box);
- const logo=box.querySelector('.oLogo');logo.style.setProperty('--from',box.clientWidth/2-logo.offsetLeft-logo.offsetWidth/2+'px'); // it starts in the middle of the screen
+ const logo=box.querySelector('.oLogo'),from=()=>logo.style.setProperty('--from',box.clientWidth/2-logo.offsetLeft-logo.offsetWidth/2+'px');from();document.fonts.ready.then(from); // it starts in the middle of the screen
  box.addEventListener('click',end);addEventListener('keydown',end);
  box.addEventListener('animationend',e=>{if(e.animationName==='oCover')show();if(e.animationName==='oGone')end()});
  setTimeout(end,4700); // never stays, even if the animation is not reported as finished

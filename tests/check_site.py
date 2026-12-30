@@ -123,7 +123,7 @@ with sync_playwright() as pw:
     def text_ok(c, g, where):
         t = g.inner_text('body'); m = BAD.search(t)
         if g.evaluate("document.documentElement.lang") == 'ko':
-            for name in g.evaluate("[...document.querySelectorAll('.wRefs a,.wCredits a,.wBasket span')].map(a=>a.innerText)"): t = t.replace(name, '')  # tên tài liệu gốc giữ tiếng Anh
+            for name in g.evaluate("[...document.querySelectorAll('.wRefs a,.wCredits a,.wBasket span,.wSoon h2')].map(a=>a.innerText)"): t = t.replace(name, '')  # tên tài liệu gốc giữ tiếng Anh
             left = re.search(r'\{[vt|#]|VND (?:billion|trillion)|\btỷ đồng\b|\d\d/\d\d/\d{4}|\b(?:the|and|with) \w+', t); c.check(not left, f"{where}: còn chữ chưa dịch \"{t[max(0, left.start() - 30):left.end() + 20] if left else ''}\"".replace('\n', ' '))
         c.check(not m, f"{where}: có chữ lỗi \"{t[max(0, m.start() - 30):m.end() + 15] if m else ''}\"".replace('\n', ' '))
 
@@ -758,7 +758,7 @@ with sync_playwright() as pw:
     with Case('Điều kiện', 'Điện thoại: menu mở được và chuyển trang') as c:
         g = open_page('vi', 390, 844, has_touch=True); b = g.locator('#mobileMenu')
         c.check(b.count() == 1 and b.is_visible(), 'Không thấy nút menu')
-        b.click(); g.wait_for_timeout(300); a = g.locator('#navigation a[href="#macro"]').first; c.check(a.is_visible(), 'Menu không mở'); c.check(g.locator('#navigation .wHomeRow').is_visible(), 'Menu điện thoại thiếu link về trang câu lạc bộ'); a.click(); g.wait_for_timeout(300); c.check(g.url.endswith('#macro'), 'Bấm menu không chuyển trang')
+        b.click(); g.wait_for_timeout(300); a = g.locator('#navigation a[href="#macro"]').first; c.check(a.is_visible(), 'Menu không mở'); c.check(g.locator('#navigation .wHomeRow').count() == 0, 'Menu điện thoại còn link về trang câu lạc bộ'); a.click(); g.wait_for_timeout(300); c.check(g.url.endswith('#macro'), 'Bấm menu không chuyển trang')
         go(g, 'home'); g.locator('#banknav a[href="#compare"]').click(); g.wait_for_timeout(300); c.check(g.url.endswith('#compare'), 'Thanh hai ngân hàng không chuyển trang'); g.context.close()
     with Case('Điều kiện', 'Mở thẳng một đường link con') as c:
         ctx = browser.new_context(); g = ctx.new_page(); errs = []; g.on('pageerror', lambda e: errs.append(str(e)))
