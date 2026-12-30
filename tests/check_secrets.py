@@ -8,7 +8,7 @@ Kết quả không in ra nội dung của khóa, vì nhật ký trên GitHub ai 
 """
 import re, subprocess, sys
 # Chỉ những file sau được nằm trong repo. File khác bị xem là riêng tư.
-ALLOWED = re.compile(r'(index\.html|\.gitignore|README\.md|LICENSE|CNAME|robots\.txt|sitemap\.xml|google[0-9a-f]+\.html|tests/[\w-]+\.(py|sh|txt|html)|\.github/workflows/[\w-]+\.yml)')
+ALLOWED = re.compile(r'(index\.html|\.gitignore|README\.md|LICENSE|CNAME|robots\.txt|sitemap\.xml|google[0-9a-f]+\.html|photos/[A-Z]{3}-(1280|2560|front)\.webp|tests/[\w-]+\.(py|sh|txt|html)|\.github/workflows/[\w-]+\.yml)')
 KEYS = {
     'khóa GitHub': r'gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{60,}',
     'khóa Anthropic hoặc OpenAI': r'sk-(?:ant-|proj-)?[A-Za-z0-9_-]{32,}',
